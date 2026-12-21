@@ -18,7 +18,7 @@ jobs:
       - run: npm ci && npm run build
       - name: Safari via WebDriver
         run: |
-          python3 -m http.server 4190 --bind 127.0.0.1 --directory dist &
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory dist &
           safaridriver -p 4555 &
           sleep 4
           node <<'JS'
@@ -41,7 +41,7 @@ jobs:
             for(const w of [1200,620]){
               await cmd('/'+sessionId+'/window/rect',{width:w,height:780})
               for(const p of ['/','/blog/','/blog/phishblock/']){
-                await cmd('/'+sessionId+'/url',{url:'http://localhost:4190'+p})
+                await cmd('/'+sessionId+'/url',{url:'http://localhost:8080'+p})
                 for(let attempt=0;attempt<15;attempt++){
                   await wait(800)
                   if(await run("return !!document.querySelector('h1')"))break
