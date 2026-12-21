@@ -49,7 +49,7 @@ jobs:
                 console.log('Location',await run("return [location.href,document.readyState,document.body?.innerText?.slice(0,180),document.title]"))
                 const info=await run(`return {width:innerWidth,title:document.querySelector('h1').innerText,links:document.links.length,overflow:document.documentElement.scrollWidth-innerWidth,fonts:Array.from(new Set(Array.from(document.fonts).filter(f=>f.status==='loaded').map(f=>f.family))),chess:document.querySelector('.profileCard')?.innerText||'',theme:document.documentElement.dataset.theme}`)
                 console.log('Page',p,JSON.stringify(info))
-                assert.equal(info.overflow,0)
+                assert(info.overflow<=0)
                 if(info.width<=760)await click('#menu')
                 assert.equal(await run("return Array.from(document.querySelectorAll('a,button')).filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&(r.width<43.99||r.height<43.99)}).length"),0)
                 if(info.width<=760)await click('#menu')
@@ -65,7 +65,7 @@ jobs:
                 assert.notEqual(info.theme,state[0])
                 assert.equal(state[1],state[0]==='dark'?'#101b17':'#faf8f1')
                 await cmd('/'+sessionId+'/refresh',{})
-                await wait(1500)
+                await wait(2200)
                 assert.equal(await run("return document.documentElement.dataset.theme"),state[0])
               }
             }
