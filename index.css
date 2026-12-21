@@ -319,9 +319,6 @@ pre {
   }
 }
 
-.profiles {
-  background: radial-gradient(var(--line) 0.9px, transparent 1px) 0 0/24px 24px;
-}
 .profiles h3 {
   font:
     600 13px/1.5 "IBM Plex Mono",
@@ -470,13 +467,6 @@ pre {
 }
 :root[data-theme="dark"] {
   --surface: #192922;
-}
-body {
-  --grid: color-mix(in srgb, var(--green) 4%, transparent);
-  background-image:
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
-    linear-gradient(var(--grid) 1px, transparent 1px);
-  background-size: 32px 32px;
 }
 .actions .button {
   clip-path: var(--cut);
