@@ -10,52 +10,34 @@ function preference() {
   }
 }
 
-// Interleave crushed noise and a rapidly alternating, metallic FM trill.
+// Band-limited radio hiss with irregular crackle and brief reception dips.
 export function pulse(rate: number) {
   const samples = new Float32Array(Math.ceil(rate * duration));
-  const ticks = [
-    0,
-    0.033,
-    0.061,
-    0.086,
-    0.108,
-    0.127,
-    0.145,
-    0.163,
-    0.186,
-    0.213,
-    duration,
-  ];
-  let seed = 71,
-    held = 0,
-    smooth = 0,
-    low = 0;
-  for (let n = 0; n < ticks.length - 1; n++) {
-    const length = ticks[n + 1] - ticks[n];
-    const hz = (n % 2 ? 1350 : 810) * (1 - (0.28 * ticks[n]) / duration);
-    const hold = Math.max(1, Math.round(rate / [7600, 11500, 5300][n % 3]));
-    for (let i = 0; i < Math.floor(length * rate); i++) {
-      const t = i / rate;
-      if (i % hold === 0) {
-        seed = (seed * 16807) % 2147483647;
-        held = Math.round(7 * (seed / 1073741824 - 1)) / 7;
-      }
-      smooth += (held - smooth) * (1 - Math.exp(-26000 / rate));
-      low += (smooth - low) * (1 - Math.exp(-3700 / rate));
-      const phase = 2 * Math.PI * hz * t;
-      const carrier = Math.sin(
-        phase + 1.65 * Math.sin(phase * 1.43) + 0.42 * held,
-      );
-      const grit = 0.88 * (smooth - low) + (0.5 * Math.round(carrier * 4)) / 4;
-      const gate = Math.max(
-        0,
-        Math.min(1, t / 0.0015, (length * 0.9 - t) / 0.004),
-      );
-      const envelope =
-        gate * (1 - (0.65 * n) / ticks.length) * Math.exp(-17 * t);
-      samples[Math.floor(ticks[n] * rate) + i] =
-        0.108 * envelope * Math.tanh(1.55 * grit);
-    }
+  const filter = (hz: number) => 1 - Math.exp((-2 * Math.PI * hz) / rate);
+  const treble = filter(5100),
+    bass = filter(480),
+    decay = Math.exp(-1 / (rate * 0.0025));
+  let seed = 417,
+    high = 0,
+    low = 0,
+    crackle = 0;
+  function random() {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  }
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / rate;
+    if (random() < 55 / rate) crackle = 0.4 + random();
+    crackle *= decay;
+    const noise = (2 * random() - 1) * (0.75 + crackle);
+    high += treble * (noise - high);
+    low += bass * (high - low);
+    const fade = Math.min(1, t / 0.006, (duration - t) / 0.022);
+    const reception =
+      1 -
+      0.65 * Math.exp(-(((t - 0.093) / 0.012) ** 2)) -
+      0.38 * Math.exp(-(((t - 0.19) / 0.021) ** 2));
+    samples[i] = 0.108 * fade * reception * Math.tanh(1.35 * (high - low));
   }
   return samples;
 }
