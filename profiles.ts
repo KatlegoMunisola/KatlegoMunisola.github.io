@@ -6,14 +6,14 @@ type Profile = {
 };
 export const profiles: Record<string, Profile> = {
   TryHackMe: {
-    url: "",
-    username: "",
+    url: "https://tryhackme.com/p/altjouska",
+    username: "altjouska",
     updated: "",
     stats: { Rank: null, "Completed rooms": null, Badges: null },
   },
   "Hack The Box": {
-    url: "",
-    username: "",
+    url: "https://profile.hackthebox.com/profile/01a17927-771d-73e9-875a-40a3f2a2f92e",
+    username: "altjouska",
     updated: "",
     stats: {
       Rank: null,
@@ -22,10 +22,10 @@ export const profiles: Record<string, Profile> = {
     },
   },
   Chess: {
-    url: "",
-    username: "",
-    updated: "",
-    stats: { Rapid: null, Blitz: null, Bullet: null },
+    url: "https://www.chess.com/member/katlego_munisola",
+    username: "katlego_munisola",
+    updated: "2026-12-21",
+    stats: { Rapid: 1469, Blitz: 1399, Bullet: 899 },
   },
 };
 export const github = "https://github.com/KatlegoMunisola";

@@ -51,8 +51,9 @@ function Profiles({ chess = false }) {
         {items.map(([name, p]) => (
           <div key={name}>
             <h3>
-              {name} {p.username}
+              {chess ? "Chess.com" : name}
             </h3>
+            <small>@{p.username}</small>
             {p.updated && (
               <>
                 <dl>
@@ -71,7 +72,7 @@ function Profiles({ chess = false }) {
               </>
             )}
             <p>
-              <a href={p.url}>View profile ↗</a>
+              <a href={p.url} aria-label={`View profile on ${chess ? "Chess.com" : name}`}>View profile ↗</a>
             </p>
           </div>
         ))}
