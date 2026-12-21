@@ -204,7 +204,7 @@ function Home() {
           })}
         </div>
       </section>
-      <Profiles />
+      {/* Restore <Profiles /> here when the practice stats are ready. */}
       <section id="experience">
         <h2>Experience</h2>
         <div className="row">
