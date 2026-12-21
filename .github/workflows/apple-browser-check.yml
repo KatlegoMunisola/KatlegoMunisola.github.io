@@ -1,4 +1,4 @@
-name: Check native Safari and interactive effects
+name: Native Safari checks
 on:
   push:
     branches: [checks/apple-browser-compat]
@@ -17,7 +17,6 @@ jobs:
           node-version: 22
       - run: npm ci && npm run build
       - name: Safari via WebDriver
-        continue-on-error: true
         run: |
           npm run preview -- --host 127.0.0.1 --port 4190 &
           safaridriver -p 4555 &
@@ -26,64 +25,45 @@ jobs:
           async function cmd(path,data){
             const res=await fetch('http://127.0.0.1:4555/session'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(25000)})
             const {value}=await res.json()
-            if(value.error)throw Error(value.message)
+            if(value?.error)throw Error(value.message)
             return value
           }
           ;(async()=>{
             const {sessionId,capabilities}=await cmd('',{capabilities:{alwaysMatch:{browserName:'safari'}}})
             console.log('Safari',capabilities.browserVersion)
-            for(const p of ['/','/blog/','/blog/phishblock/']){
-              await cmd('/'+sessionId+'/url',{url:'http://127.0.0.1:4190'+p})
-              console.log(p,await cmd('/'+sessionId+'/execute/sync',{script:"return [document.querySelector('h1').innerText, document.links.length,document.documentElement.scrollWidth<=innerWidth,Array.from(document.fonts).map(f=>[f.family,f.status])]",args:[]}))
+            const assert=require('node:assert/strict')
+            const run=script=>cmd('/'+sessionId+'/execute/sync',{script,args:[]})
+            const wait=ms=>new Promise(r=>setTimeout(r,ms))
+            const click=async selector=>{
+              const element=await cmd('/'+sessionId+'/element',{using:'css selector',value:selector})
+              await cmd('/'+sessionId+'/element/'+Object.values(element)[0]+'/click',{})
             }
-          })()
-          JS
-      - run: npm install --no-save playwright@1.56.1 && npx playwright install webkit
-      - name: Interactive checks
-        run: |
-          npm run preview -- --host 127.0.0.1 &
-          sleep 3
-          node <<'JS'
-          const pw=require('playwright'),assert=require('node:assert/strict')
-          ;(async()=>{
-          for(const engine of ['webkit','chromium']){
-            const b=await pw[engine].launch(engine==='webkit'?{}:{channel:'chrome'})
-            try{
-              console.log(engine,b.version())
-              for(const width of [390,1440]){
-                const p=await b.newPage({viewport:{width,height:880},hasTouch:width===390,reducedMotion:'no-preference',colorScheme:'light'})
-                p.setDefaultTimeout(8000)
-                const errors=[]
-                p.on('pageerror',e=>errors.push(e.message))
-                await p.addInitScript(()=>{
-                  window.fx=[]
-                  document.addEventListener('animationstart',e=>window.fx.push(e.animationName))
-                  window.audioStarts=0
-                  const start=AudioBufferSourceNode.prototype.start
-                  AudioBufferSourceNode.prototype.start=function(...a){window.audioStarts++;return start.apply(this,a)}
-                })
-                await p.goto('http://127.0.0.1:4173/')
-                await p.waitForSelector('header')
-                await p.click('[aria-label="Glitch sounds"]')
-                await p.waitForTimeout(1400)
-                await p.click('[aria-label="Dark mode"]')
-                await p.waitForTimeout(700)
-                if(width===1440)await p.hover('.profileCard')
-                else await p.tap('a[href="#projects"]')
-                await p.waitForTimeout(750)
-                console.log(width,await p.evaluate(()=>JSON.stringify({animations:fx,audioStarts,fonts:[...document.fonts].map(f=>f.status),chess:document.querySelector('.profileCard').innerText,scroll:scrollY})))
-                if(width===390)await p.tap('#menu')
-                await p.click('nav a[href="/blog/"]')
-                await p.waitForSelector('.entry')
-                await p.click('.entry a')
-                await p.waitForSelector('#writing article')
-                for(const a of await p.locator('.header-anchor').all()){
-                  await a.click()
-                  console.log(await a.evaluate(e=>[location.hash,e.parentNode.getBoundingClientRect().top]))
+            for(const w of [1200,620]){
+              await cmd('/'+sessionId+'/window/rect',{width:w,height:780})
+              for(const p of ['/','/blog/','/blog/phishblock/']){
+                await cmd('/'+sessionId+'/url',{url:'http://127.0.0.1:4190'+p})
+                await wait(1500)
+                const info=await run(`return {width:innerWidth,title:document.querySelector('h1').innerText,links:document.links.length,overflow:document.documentElement.scrollWidth-innerWidth,fonts:Array.from(new Set(Array.from(document.fonts).filter(f=>f.status==='loaded').map(f=>f.family))),chess:document.querySelector('.profileCard')?.innerText||'',theme:document.documentElement.dataset.theme}`)
+                console.log('Page',p,JSON.stringify(info))
+                assert.equal(info.overflow,0)
+                if(info.width<=760)await click('#menu')
+                assert.equal(await run("return Array.from(document.querySelectorAll('a,button')).filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&(r.width<43.99||r.height<43.99)}).length"),0)
+                if(info.width<=760)await click('#menu')
+                await run("window.fx=[];document.addEventListener('animationstart',e=>window.fx.push(e.animationName));window.cues=0;const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){window.cues++;return start.apply(this,a)}")
+                if(p==='/'){
+                  await click('button[aria-label="Glitch sounds"]')
+                  await wait(1450)
                 }
-                assert.deepEqual(errors,[])
+                await click('button[aria-label="Dark mode"]')
+                await wait(650)
+                const state=await run("return [document.documentElement.dataset.theme,document.querySelector('meta[name=theme-color]').content,window.fx,window.cues]")
+                console.log('Effects',JSON.stringify(state))
+                assert.notEqual(info.theme,state[0])
+                assert.equal(state[1],state[0]==='dark'?'#101b17':'#faf8f1')
+                await cmd('/'+sessionId+'/refresh',{})
+                await wait(750)
+                assert.equal(await run("return document.documentElement.dataset.theme"),state[0])
               }
-            }finally{await b.close()}
-          }
+            }
           })()
           JS
