@@ -1,4 +1,4 @@
-name: iOS Simulator Safari checks
+name: Native Safari checks
 on:
   push:
     branches: [checks/apple-browser-compat]
@@ -16,57 +16,58 @@ jobs:
         with:
           node-version: 22
       - run: npm ci && npm run build
-      - name: Test website in iOS Simulator Safari
+      - name: Safari via WebDriver
         run: |
-          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;print(next(d["udid"] for k,l in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if "iOS" in k for d in l if d["name"].startswith("iPhone")))')
-          echo "$device"
-          xcrun simctl boot "$device"
-          xcrun simctl bootstatus "$device" -b
-          cat > probe.cjs <<'JS'
-          const http=require('http'),fs=require('fs'),path=require('path')
-          const pages=['/','/blog/','/blog/phishblock/']
-          let count=0
-          const probe=async()=>{
-            await document.fonts.ready
-            await new Promise(r=>setTimeout(r,1500))
-            const q=s=>document.querySelector(s)
-            const initial=document.documentElement.dataset.theme
-            q('#menu').click()
-            const bad=Array.from(document.querySelectorAll('a,button')).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.width<43.99||r.height<43.99)}).map(e=>e.outerHTML)
-            q('#menu').click()
-            const fx=[]
-            document.addEventListener('animationstart',e=>fx.push(e.animationName))
-            q('button[aria-label="Dark mode"]').click()
-            await new Promise(r=>setTimeout(r,750))
-            const info={page:location.pathname,ua:navigator.userAgent,width:innerWidth,height:innerHeight,initial,changed:document.documentElement.dataset.theme,meta:q('meta[name=theme-color]').content,title:q('h1').innerText,links:document.links.length,fonts:[...new Set([...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family))],chess:q('.profileCard')?.innerText||'',overflow:document.documentElement.scrollWidth-innerWidth,bad,fx}
-            const res=await fetch('/result',{method:'POST',body:JSON.stringify(info)})
-            const next=await res.text()
-            if(next)location.href=next
+          python3 -m http.server 4190 --bind 127.0.0.1 --directory dist &
+          safaridriver -p 4555 &
+          sleep 4
+          node <<'JS'
+          async function cmd(path,data){
+            const res=await fetch('http://127.0.0.1:4555/session'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(25000)})
+            const {value}=await res.json()
+            if(value?.error)throw Error(value.message)
+            return value
           }
-          http.createServer((req,res)=>{
-            if(req.url==='/result'){
-              let data=''
-              req.on('data',c=>data+=c)
-              req.on('end',()=>{
-                console.log(data)
-                const info=JSON.parse(data)
-                if(info.bad.length||info.overflow>0||info.initial===info.changed||!info.title)process.exit(1)
-                res.end(pages[++count]||'')
-                if(count===3) setTimeout(()=>process.exit(0),500)
-              })
-              return
+          ;(async()=>{
+            const {sessionId,capabilities}=await cmd('',{capabilities:{alwaysMatch:{browserName:'safari'}}})
+            console.log('Safari',capabilities.browserVersion)
+            const assert=require('node:assert/strict')
+            const run=script=>cmd('/'+sessionId+'/execute/sync',{script,args:[]})
+            const wait=ms=>new Promise(r=>setTimeout(r,ms))
+            const click=async selector=>{
+              const element=await cmd('/'+sessionId+'/element',{using:'css selector',value:selector})
+              await cmd('/'+sessionId+'/element/'+Object.values(element)[0]+'/click',{})
             }
-            const file=path.resolve('dist','.'+new URL(req.url,'http://localhost').pathname+(req.url.endsWith('/')?'index.html':''))
-            if(!file.startsWith(path.resolve('dist')+'/')||!fs.existsSync(file)){res.writeHead(404);return res.end()}
-            const ext=path.extname(file)
-            res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.wav':'audio/wav'})[ext]||'application/octet-stream')
-            if(ext==='.html')res.end(fs.readFileSync(file,'utf8').replace('</body>','<script>window.addEventListener("load",'+probe.toString()+')</script></body>'))
-            else res.end(fs.readFileSync(file))
-          }).listen(4173,'127.0.0.1')
-          setTimeout(()=>process.exit(2),90000)
+            for(const w of [1200,620]){
+              await cmd('/'+sessionId+'/window/rect',{width:w,height:780})
+              for(const p of ['/','/blog/','/blog/phishblock/']){
+                await cmd('/'+sessionId+'/url',{url:'http://localhost:4190'+p})
+                for(let attempt=0;attempt<15;attempt++){
+                  await wait(800)
+                  if(await run("return !!document.querySelector('h1')"))break
+                }
+                console.log('Location',await run("return [location.href,document.readyState,document.body?.innerText?.slice(0,180),document.title]"))
+                const info=await run(`return {width:innerWidth,title:document.querySelector('h1').innerText,links:document.links.length,overflow:document.documentElement.scrollWidth-innerWidth,fonts:Array.from(new Set(Array.from(document.fonts).filter(f=>f.status==='loaded').map(f=>f.family))),chess:document.querySelector('.profileCard')?.innerText||'',theme:document.documentElement.dataset.theme}`)
+                console.log('Page',p,JSON.stringify(info))
+                assert.equal(info.overflow,0)
+                if(info.width<=760)await click('#menu')
+                assert.equal(await run("return Array.from(document.querySelectorAll('a,button')).filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&(r.width<43.99||r.height<43.99)}).length"),0)
+                if(info.width<=760)await click('#menu')
+                await run("window.fx=[];document.addEventListener('animationstart',e=>window.fx.push(e.animationName));window.cues=0;const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){window.cues++;return start.apply(this,a)}")
+                if(p==='/'){
+                  await click('button[aria-label="Glitch sounds"]')
+                  await wait(1450)
+                }
+                await click('button[aria-label="Dark mode"]')
+                await wait(650)
+                const state=await run("return [document.documentElement.dataset.theme,document.querySelector('meta[name=theme-color]').content,window.fx,window.cues]")
+                console.log('Effects',JSON.stringify(state))
+                assert.notEqual(info.theme,state[0])
+                assert.equal(state[1],state[0]==='dark'?'#101b17':'#faf8f1')
+                await cmd('/'+sessionId+'/refresh',{})
+                await wait(1500)
+                assert.equal(await run("return document.documentElement.dataset.theme"),state[0])
+              }
+            }
+          })()
           JS
-          node probe.cjs &
-          pid=$!
-          sleep 3
-          xcrun simctl openurl "$device" http://127.0.0.1:4173/
-          wait "$pid"
