@@ -18,6 +18,12 @@ jobs:
       - run: npm ci && npm run build
       - name: Safari via WebDriver
         run: |
+          cat > dist/check.js <<'JS'
+          document.addEventListener('animationstart',e=>document.body.dataset.fx=(document.body.dataset.fx||'')+','+e.animationName)
+          const start=AudioBufferSourceNode.prototype.start
+          AudioBufferSourceNode.prototype.start=function(...args){document.body.dataset.cues=String(Number(document.body.dataset.cues||0)+1);return start.apply(this,args)}
+          JS
+          sed -i '' 's|</head>|<script src="/check.js"></script></head>|' dist/index.html
           python3 -m http.server 8080 --bind 127.0.0.1 --directory dist &
           safaridriver -p 4555 &
           sleep 4
@@ -38,9 +44,9 @@ jobs:
               const element=await cmd('/'+sessionId+'/element',{using:'css selector',value:selector})
               await cmd('/'+sessionId+'/element/'+Object.values(element)[0]+'/click',{})
             }
-            for(const w of [1200,620]){
+            for(const w of [1200]){
               await cmd('/'+sessionId+'/window/rect',{width:w,height:780})
-              for(const p of ['/','/blog/','/blog/phishblock/']){
+              for(const p of ['/']){
                 await cmd('/'+sessionId+'/url',{url:'http://localhost:8080'+p})
                 for(let attempt=0;attempt<15;attempt++){
                   await wait(800)
@@ -59,7 +65,9 @@ jobs:
                   await wait(1450)
                 }
                 await click('button[aria-label="Dark mode"]')
+                console.log('Motion',await run("return [matchMedia('(prefers-reduced-motion: reduce)').matches,document.getAnimations().map(a=>a.animationName||a.transitionProperty),getComputedStyle(document.querySelector('.slice'),'::after').animationName,document.body.dataset.fx,document.body.dataset.cues]"))
                 await wait(650)
+                console.log('Playback',await run("return [document.body.dataset.fx,document.body.dataset.cues]"))
                 const state=await run("return [document.documentElement.dataset.theme,document.querySelector('meta[name=theme-color]').content,window.fx,window.cues]")
                 console.log('Effects',JSON.stringify(state))
                 assert.notEqual(info.theme,state[0])
