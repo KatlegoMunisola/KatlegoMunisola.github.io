@@ -9,7 +9,7 @@ export const profiles: Record<string, Profile> = {
     url: "https://tryhackme.com/p/altjouska",
     username: "altjouska",
     updated: "",
-    stats: { Rank: null, "Completed rooms": null, Badges: null },
+    stats: { Rank: null, "Completed rooms": null, Badges: null, Streak: null },
   },
   "Hack The Box": {
     url: "https://profile.hackthebox.com/profile/01a17927-771d-73e9-875a-40a3f2a2f92e",
@@ -19,6 +19,7 @@ export const profiles: Record<string, Profile> = {
       Rank: null,
       "Completed machines": null,
       "Completed challenges": null,
+      Sherlocks: null,
     },
   },
   Chess: {

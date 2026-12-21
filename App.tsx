@@ -11,6 +11,18 @@ import {
   ShieldCheck,
   MapPin,
   Apple,
+  Box,
+  Cloud,
+  Crown,
+  Monitor,
+  Flag,
+  Search,
+  DoorOpen,
+  Award,
+  Flame,
+  Timer,
+  Zap,
+  Rocket,
 } from "lucide-react";
 import { github, linkedin, profiles } from "./profiles";
 
@@ -40,45 +52,97 @@ const projects = [
     "People can check nearby reports and submit updates from near the ATM.",
   ],
 ];
+const symbols: Record<string, typeof Box> = {
+  Machines: Monitor,
+  Challenges: Flag,
+  Sherlocks: Search,
+  Rooms: DoorOpen,
+  Badges: Award,
+  Streak: Flame,
+  Rapid: Timer,
+  Blitz: Zap,
+  Bullet: Rocket,
+};
 function Profiles({ chess = false }) {
   const items = Object.entries(profiles).filter(
     ([name, p]) => p.url && (name === "Chess") === chess,
   );
-  return items.length ? (
-    <section>
+  if (!items.length) return null;
+  return (
+    <section className="profiles">
       <h2>{chess ? "Outside work" : "Practice"}</h2>
       <div className="pair">
-        {items.map(([name, p]) => (
-          <div key={name}>
-            <h3>
-              {chess ? "Chess.com" : name}
-            </h3>
-            <small>@{p.username}</small>
-            {p.updated && (
-              <>
-                <dl>
-                  {Object.entries(p.stats).map(
-                    ([key, value]) =>
-                      value != null &&
-                      value !== "" && (
+        {items.map(([name, p]) => {
+          const label = chess ? "Chess.com" : name;
+          const Logo = chess ? Crown : name === "TryHackMe" ? Cloud : Box;
+          const rank = p.updated && p.stats.Rank;
+          const stats = Object.entries(p.stats).filter(
+            ([key, value]) =>
+              key !== "Rank" && p.updated && value != null && value !== "",
+          );
+          return (
+            <div key={name}>
+              <h3>{label}</h3>
+              <a
+                className="profileCard"
+                href={p.url}
+                aria-label={"View " + p.username + " on " + label}
+              >
+                <div className="identity">
+                  <span
+                    aria-hidden="true"
+                    className={
+                      "avatar " +
+                      (chess
+                        ? "board"
+                        : name === "TryHackMe"
+                          ? "sky"
+                          : "forest")
+                    }
+                  >
+                    KM
+                  </span>
+                  <div>
+                    <strong>{p.username}</strong>
+                    <small>
+                      {rank
+                        ? "Rank " + rank
+                        : chess
+                          ? "Updated " + p.updated
+                          : "View profile ↗"}
+                    </small>
+                  </div>
+                  <Logo aria-hidden="true" />
+                </div>
+                {stats.length > 0 && (
+                  <dl>
+                    {stats.map(([key, value]) => {
+                      const title = key
+                        .replace("Completed rooms", "Rooms")
+                        .replace("Completed ", "")
+                        .replace("machines", "Machines")
+                        .replace("challenges", "Challenges");
+                      const Icon = symbols[title] || Award;
+                      return (
                         <div key={key}>
-                          <dt>{key}</dt>
+                          <dt>
+                            <Icon aria-hidden="true" />
+                            {title}
+                          </dt>
                           <dd>{value}</dd>
                         </div>
-                      ),
-                  )}
-                </dl>
-                <small>Updated {p.updated}</small>
-              </>
-            )}
-            <p>
-              <a href={p.url} aria-label={`View profile on ${chess ? "Chess.com" : name}`}>View profile ↗</a>
-            </p>
-          </div>
-        ))}
+                      );
+                    })}
+                  </dl>
+                )}
+              </a>
+              {!chess && p.updated && <small>Updated {p.updated}</small>}
+            </div>
+          );
+        })}
       </div>
     </section>
-  ) : null;
+  );
 }
 const post = "/blog/phishblock/";
 function Home() {
