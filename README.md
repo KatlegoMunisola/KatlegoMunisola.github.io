@@ -1,6 +1,6 @@
 # Katlego Munisola
 
-[Portfolio and blog](https://katlego.tech) of a computer technician in Botswana practising cybersecurity.
+[Portfolio and blog](https://katlego.tech) of an assistant computer technician in Botswana practising cybersecurity.
 
 Use Node 20 or 22. Run `npm ci`, then `npm run dev`. Run `npm run build` and `npm run preview` to check the static site. GitHub Pages publishes dist on merge to main.
 

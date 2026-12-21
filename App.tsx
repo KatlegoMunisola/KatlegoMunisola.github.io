@@ -157,7 +157,7 @@ function Home() {
           />
           Katlego Munisola<span>.</span>
         </h1>
-        <h2>Computer technician moving into cybersecurity.</h2>
+        <h2>Assistant computer technician moving into cybersecurity.</h2>
         <p>
           I support IT systems and networks at the Civil Aviation Authority of
           Botswana, and I practise security on Hack The Box and TryHackMe.
@@ -209,7 +209,7 @@ function Home() {
         <div className="row">
           <small>Current</small>
           <div>
-            <h3>Computer Technician</h3>Civil Aviation Authority of Botswana
+            <h3>Assistant Computer Technician</h3>Civil Aviation Authority of Botswana
             <p>I provide IT and network support.</p>
           </div>
         </div>
