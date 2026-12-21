@@ -1,3 +1,4 @@
+import { useGlitchSound } from "./glitchAudio";
 import { createPortal } from "react-dom";
 import { useState, useEffect } from "react";
 
@@ -6,6 +7,8 @@ import {
   ArrowDown,
   Menu,
   X,
+  Volume2,
+  VolumeX,
   Moon,
   Sun,
   ShieldCheck,
@@ -145,13 +148,14 @@ function Profiles({ chess = false }) {
   );
 }
 const post = "/blog/phishblock/";
-function Home() {
+function Home({ replay }: { replay: number }) {
   return (
     <main id="main">
       <div id="about" className="intro">
         <h1>
           <span
             aria-hidden="true"
+            key={replay}
             className="slice"
             data-name="Katlego Munisola."
           />
@@ -303,6 +307,7 @@ function usePageEffects() {
 }
 export default function App() {
   usePageEffects();
+  const sound = useGlitchSound();
   const [open, set] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [dark, theme] = useState(
@@ -350,6 +355,19 @@ export default function App() {
           </a>
           <a href="#contact">Contact</a>
         </nav>
+        {typeof AudioContext !== "undefined" && (
+          <button
+            type="button"
+            aria-label="Glitch sounds"
+            aria-pressed={sound.enabled}
+            title={
+              sound.enabled ? "Mute glitch sounds" : "Enable glitch sounds"
+            }
+            onClick={sound.toggle}
+          >
+            {sound.enabled ? <Volume2 /> : <VolumeX />}
+          </button>
+        )}
         <button
           aria-label="Dark mode"
           aria-pressed={dark}
@@ -370,7 +388,7 @@ export default function App() {
           {dark ? <Sun /> : <Moon />}
         </button>
       </header>
-      {!blog && <Home />}
+      {!blog && <Home replay={sound.replay} />}
 
       {createPortal(
         <footer id="contact">
