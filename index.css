@@ -9,12 +9,16 @@
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --paper: #101b17;
+  --paper: #111514;
   --ink: #f3f2e9;
   --green: #92dfbb;
-  --line: #394a41;
-  --soft: #bdccc3;
+  --line: #3c4542;
+  --soft: #bac5c0;
+  --amber: #ddb77a;
   color-scheme: dark;
+}
+body:has(#about) {
+  --page-width: 1280px;
 }
 body {
   background: var(--paper);
@@ -24,7 +28,7 @@ body {
     Arial,
     sans-serif;
   width: min(
-    1100px,
+    var(--page-width, 1100px),
     89%,
     calc(
       100% - 2 *
@@ -358,9 +362,6 @@ pre {
     0 2px 4px #182e2410;
   transition: border-color 0.2s;
 }
-[data-theme="dark"] .profileCard {
-  background: #192922;
-}
 .profileCard:focus-visible {
   text-decoration: none;
   border-color: var(--green);
@@ -484,7 +485,10 @@ pre {
   --surface: color-mix(in srgb, var(--paper), white 60%);
 }
 :root[data-theme="dark"] {
-  --surface: #192922;
+  --surface: #1a201e;
+}
+[data-theme="dark"] :is(.intro h1 span, #projects small, .case-hero small, .case-hero h1 span) {
+  color: var(--amber);
 }
 .actions .button {
   clip-path: var(--cut);
@@ -704,9 +708,6 @@ a:not(.button, .profileCard):is(:focus-visible, [aria-current]) {
     transition: none;
   }
   /* A single scan per card entry, shared by pointer and keyboard. */
-  #projects article {
-    position: relative;
-  }
   @media (hover: hover) {
     :is(#projects article, .entry, .profileCard):hover {
       --card-scan: glitch-theme;
@@ -943,4 +944,109 @@ nav a,
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* A native link covers each card. Secondary actions keep their own hit areas. */
+#projects article {
+  position: relative;
+  isolation: isolate;
+}
+.card-link {
+  font: inherit;
+}
+.card-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+#projects .actions a {
+  position: relative;
+  z-index: 2;
+}
+#projects h3 .card-link {
+  display: inline-block;
+  min-height: 44px;
+}
+@media (min-width: 761px) {
+  #projects article:not(:first-child) {
+    display: flex;
+    flex-direction: column;
+  }
+  #projects article:not(:first-child) > div:last-child {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+  #projects article:not(:first-child) p {
+    margin-top: 0;
+  }
+  #projects article:not(:first-child) .actions {
+    margin-top: auto;
+    padding-top: 14px;
+  }
+}
+#projects h3 span {
+  font: 500 .8em "DM Sans", sans-serif;
+}
+.reading-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 20px;
+}
+#article-origin:empty {
+  display: none;
+}
+#case-study {
+  padding: clamp(28px, 4vw, 56px) 0;
+}
+#case-study :is(.back, .reading-links a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--green);
+}
+.case-hero {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(26px, 5vw, 74px);
+  align-items: center;
+  padding: clamp(24px, 4vw, 56px) 0;
+  border-bottom: 1px solid var(--line);
+}
+.case-hero h1 {
+  font-size: clamp(42px, 7.4vw, 92px);
+  margin: 10px 0 18px;
+}
+.case-hero p {
+  font-size: clamp(17px, 1.5vw, 20px);
+}
+#project-art,
+#project-art .art {
+  margin: 0;
+  min-height: clamp(270px, 30vw, 370px);
+}
+#case-study #writing h2:first-child {
+  margin-top: 0;
+}
+#case-study .reading-links {
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+}
+.screens a,
+.screens img {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+}
+.screens figcaption {
+  margin-top: 12px;
+  color: var(--soft);
+}
+@media (max-width: 760px) {
+  .case-hero { grid-template-columns: 1fr; }
+  .case-hero h1 { font-size: clamp(42px, 12vw, 72px); }
+  #project-art, #project-art .art { min-height: 190px; }
 }

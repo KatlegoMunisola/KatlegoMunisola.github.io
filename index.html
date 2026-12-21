@@ -17,7 +17,7 @@
 <script>
   function applyPortfolioTheme(value) {
     document.documentElement.dataset.theme=value;
-    document.querySelector('meta[name="theme-color"]').content=value==='dark'?'#101b17':'#faf8f1';
+    document.querySelector('meta[name="theme-color"]').content=value==='dark'?'#111514':'#faf8f1';
   }
   let savedTheme;
   try { savedTheme=localStorage.getItem('katlego-portfolio-theme') } catch {}

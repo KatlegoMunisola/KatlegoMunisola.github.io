@@ -5,6 +5,7 @@ import hljs from "highlight.js";
 import { parse } from "yaml";
 
 const origin = "https://katlego.tech";
+const projects = JSON.parse(fs.readFileSync("content/projects.json", "utf8"));
 const md = new MarkdownIt({
   highlight(code, lang) {
     const body = hljs.getLanguage(lang)
@@ -47,7 +48,7 @@ const posts = fs
   .sort((a, b) => b.date - a.date);
 
 const pages = new Map();
-function page(url, title, desc, body) {
+function page(url, title, desc, body, layout = "writing") {
   pages.set(url, (html) =>
     html
       .replace(
@@ -69,7 +70,7 @@ function page(url, title, desc, body) {
       )
       .replace(
         '<div id="article"></div>',
-        () => '<main id="main"><div id="writing">' + body + "</div></main>",
+        () => `<main id="main"><div id="${layout}">${body}</div></main>`,
       ),
   );
 }
@@ -84,7 +85,7 @@ page(
         (p) =>
           '<div class="entry">' +
           p.meta +
-          '<h2><a href="' +
+          '<h2><a class="card-link" href="' +
           p.url +
           '">' +
           escape(p.title) +
@@ -94,18 +95,65 @@ page(
       )
       .join(""),
 );
-for (const p of posts)
+for (const p of posts) {
+  const project = projects.find(item => item.post && p.url === `/blog/${item.post}/`);
+  const related = project
+    ? `<a href="/projects/${project.slug}/">View ${escape(project.title)} project →</a>`
+    : "";
   page(
     p.url,
     p.title + " — Katlego Munisola",
     p.description,
-    '<a href="/blog/">← All posts</a><article><h1>' +
+    '<div class="reading-links"><div id="article-origin"></div><a href="/blog/">← All posts</a>' +
+      related + '</div><article><h1>' +
       escape(p.title) +
       "</h1>" +
       p.meta +
       p.body +
       "</article>",
   );
+}
+
+for (const project of projects) {
+  const { slug, title, repo, stack, post, problem, work } = project;
+  const article = post && posts.find(p => p.url === `/blog/${post}/`);
+  if (!/^[a-z0-9-]+$/.test(slug)) throw Error("Invalid project slug " + slug);
+  const body = fs.readFileSync(`content/projects/${slug}.md`, "utf8");
+  const github = `https://github.com/KatlegoMunisola/${encodeURIComponent(repo)}`;
+  const screenshots = (project.screenshots ?? []).map(({ file, alt, caption, width, height }) => {
+    const src = `/projects/${slug}/${file}`;
+    if (!fs.existsSync("public" + src)) throw Error("Missing screenshot " + src);
+    return `<figure>
+      <a href="${src}"><img loading="lazy" width="${width}" height="${height}" src="${src}" alt="${escape(alt)}"></a>
+      <figcaption>${escape(caption)}</figcaption>
+    </figure>`;
+  }).join("");
+  page(
+    `/projects/${slug}/`,
+    title + " — Katlego Munisola",
+    problem + " " + work,
+    `<a class="back" href="/#projects">← Selected projects</a>
+    <div class="case-hero">
+      <div>
+        <small>${escape(stack)}</small>
+        <h1>${escape(title)}<span>.</span></h1>
+        <p>${escape(problem)} ${escape(work)}</p>
+        <div class="actions">
+          ${article ? `<a class="button" href="${article.url}">Read the write-up →</a>` : ""}
+          <a href="${github}">GitHub ↗</a>
+        </div>
+      </div>
+      <div id="project-art" data-project="${slug}"></div>
+    </div>
+    <article id="writing">${md.render(body)}</article>
+    ${screenshots ? `<section class="screens"><h2>${escape(title)} in use</h2>
+      <div class="pair">${screenshots}</div></section>` : ""}
+    <div class="reading-links"><a href="/#projects">← Selected projects</a>
+      ${article ? `<a href="${article.url}">Read the write-up →</a>` : `<a href="${github}">GitHub ↗</a>`}
+    </div>`,
+    "case-study",
+  );
+}
 
 export default function blog() {
   return {
