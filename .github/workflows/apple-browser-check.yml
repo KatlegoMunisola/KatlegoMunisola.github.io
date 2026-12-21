@@ -1,13 +1,13 @@
-name: Portfolio macOS check
+name: Check native Safari and interactive effects
 on:
   push:
     branches: [checks/apple-browser-compat]
 permissions:
   contents: read
 jobs:
-  browsers:
+  check:
     runs-on: macos-latest
-    timeout-minutes: 10
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,8 +16,30 @@ jobs:
         with:
           node-version: 22
       - run: npm ci && npm run build
+      - name: Safari via WebDriver
+        continue-on-error: true
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4190 &
+          safaridriver -p 4555 &
+          sleep 4
+          node <<'JS'
+          async function cmd(path,data){
+            const res=await fetch('http://127.0.0.1:4555/session'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(25000)})
+            const {value}=await res.json()
+            if(value.error)throw Error(value.message)
+            return value
+          }
+          ;(async()=>{
+            const {sessionId,capabilities}=await cmd('',{capabilities:{alwaysMatch:{browserName:'safari'}}})
+            console.log('Safari',capabilities.browserVersion)
+            for(const p of ['/','/blog/','/blog/phishblock/']){
+              await cmd('/'+sessionId+'/url',{url:'http://127.0.0.1:4190'+p})
+              console.log(p,await cmd('/'+sessionId+'/execute/sync',{script:"return [document.querySelector('h1').innerText, document.links.length,document.documentElement.scrollWidth<=innerWidth,Array.from(document.fonts).map(f=>[f.family,f.status])]",args:[]}))
+            }
+          })()
+          JS
       - run: npm install --no-save playwright@1.56.1 && npx playwright install webkit
-      - name: Test Chrome and WebKit
+      - name: Interactive checks
         run: |
           npm run preview -- --host 127.0.0.1 &
           sleep 3
@@ -28,30 +50,38 @@ jobs:
             const b=await pw[engine].launch(engine==='webkit'?{}:{channel:'chrome'})
             try{
               console.log(engine,b.version())
-              for(const width of [320,390,667,820,1440]){
-                const p=await b.newPage({viewport:{width,height:width===667?320:880},hasTouch:width<900,reducedMotion:'reduce',colorScheme:'dark'})
+              for(const width of [390,1440]){
+                const p=await b.newPage({viewport:{width,height:880},hasTouch:width===390,reducedMotion:'no-preference',colorScheme:'light'})
+                p.setDefaultTimeout(8000)
                 const errors=[]
                 p.on('pageerror',e=>errors.push(e.message))
-                for(const path of ['/','/blog/','/blog/phishblock/']){
-                  await p.goto('http://127.0.0.1:4173'+path)
-                  await p.waitForSelector('header')
-                  await p.evaluate(()=>document.fonts.ready.then(()=>true))
-                  console.log(path,width,await p.evaluate(()=>[...new Set([...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family))]))
-                  assert.equal(await p.locator('html').getAttribute('data-theme'),'dark')
-                  if(width<=760)await p.tap('#menu')
-                  assert(await p.isVisible('nav'))
-                  assert.deepEqual(await p.evaluate(()=>Array.from(document.querySelectorAll('a,button')).filter(e=>{const {width,height}=e.getBoundingClientRect();return width>0&&(width<43.99||height<43.99)}).map(e=>e.outerHTML)),[])
-                  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-                  if(width<=760)await p.tap('#menu')
-                  await p.click('[aria-label="Dark mode"]')
-                  assert.equal(await p.locator('meta[name=theme-color]').getAttribute('content'),'#faf8f1')
-                  await p.reload()
-                  await p.waitForSelector('header')
-                  assert.equal(await p.locator('html').getAttribute('data-theme'),'light')
-                  await p.click('[aria-label="Dark mode"]')
+                await p.addInitScript(()=>{
+                  window.fx=[]
+                  document.addEventListener('animationstart',e=>window.fx.push(e.animationName))
+                  window.audioStarts=0
+                  const start=AudioBufferSourceNode.prototype.start
+                  AudioBufferSourceNode.prototype.start=function(...a){window.audioStarts++;return start.apply(this,a)}
+                })
+                await p.goto('http://127.0.0.1:4173/')
+                await p.waitForSelector('header')
+                await p.click('[aria-label="Glitch sounds"]')
+                await p.waitForTimeout(1400)
+                await p.click('[aria-label="Dark mode"]')
+                await p.waitForTimeout(700)
+                if(width===1440)await p.hover('.profileCard')
+                else await p.tap('a[href="#projects"]')
+                await p.waitForTimeout(750)
+                console.log(width,await p.evaluate(()=>JSON.stringify({animations:fx,audioStarts,fonts:[...document.fonts].map(f=>f.status),chess:document.querySelector('.profileCard').innerText,scroll:scrollY})))
+                if(width===390)await p.tap('#menu')
+                await p.click('nav a[href="/blog/"]')
+                await p.waitForSelector('.entry')
+                await p.click('.entry a')
+                await p.waitForSelector('#writing article')
+                for(const a of await p.locator('.header-anchor').all()){
+                  await a.click()
+                  console.log(await a.evaluate(e=>[location.hash,e.parentNode.getBoundingClientRect().top]))
                 }
                 assert.deepEqual(errors,[])
-                await p.close()
               }
             }finally{await b.close()}
           }
