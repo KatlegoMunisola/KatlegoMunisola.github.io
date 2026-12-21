@@ -1,51 +1,259 @@
-import React, { useEffect, useState } from 'react';
-import { Sidebar } from './components/layout/Sidebar';
-import { AboutSection } from './components/sections/AboutSection';
-import { ProjectsSection } from './components/sections/ProjectsSection';
-import { ExperienceSection } from './components/sections/ExperienceSection';
-import { Footer } from './components/layout/Footer';
-import { ThemeWipe } from './components/ui/ThemeWipe';
+import { createPortal } from "react-dom";
+import { useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowUpRight,
+  ArrowDown,
+  Menu,
+  X,
+  Moon,
+  Sun,
+  ShieldCheck,
+  MapPin,
+  Apple,
+} from "lucide-react";
+import { github, linkedin, profiles } from "./profiles";
 
-type Theme = 'light' | 'dark';
-
-const App: React.FC = () => {
-  const [theme, setTheme] = useState<Theme>(() => {
-    if (typeof window === 'undefined') return 'light';
-    const saved = window.localStorage.getItem('katlego-portfolio-theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  });
-  const [isWiping, setIsWiping] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem('katlego-portfolio-theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    if (isWiping) return;
-    const nextTheme: Theme = theme === 'light' ? 'dark' : 'light';
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setTheme(nextTheme);
-      return;
-    }
-    setIsWiping(true);
-    window.setTimeout(() => setTheme(nextTheme), 900);
-    window.setTimeout(() => setIsWiping(false), 1840);
-  };
-
-  return (
-    <div className="min-h-screen bg-paper text-ink">
-      <Sidebar theme={theme} onToggleTheme={toggleTheme} />
-      <main className="mx-auto max-w-6xl px-6 md:px-10">
-        <AboutSection />
-        <ProjectsSection />
-        <ExperienceSection />
-        <Footer />
-      </main>
-      {isWiping && <ThemeWipe />}
-    </div>
+const projects = [
+  [
+    "PhishBlock",
+    "PhishBlock",
+    "JavaScript · Chrome Manifest V3",
+    "A BIUST alert about Office 365 phishing made me wonder how to spot a fake sign-in page before entering a password.",
+    "I built a browser extension that checks the domain, page copy, branding and where forms send credentials.",
+    "When the signals reach a threshold, a warning covers the page and lists what triggered it.",
+  ],
+  [
+    "BiteWise",
+    "BiteWise",
+    "React Native · SQLite · Firebase",
+    "Tracking meals and symptoms gets harder when a connection drops.",
+    "I built a local diary with Firestore sync, barcode scanning and meal photo analysis.",
+    "The Android beta lets people log meals offline and review them alongside symptoms.",
+  ],
+  [
+    "ATM Scout",
+    "atm-scout",
+    "Flutter · Supabase · Mapbox",
+    "A trip to an ATM in Botswana can end at an empty machine.",
+    "I built a shared map and added a location check to cash reports.",
+    "People can check nearby reports and submit updates from near the ATM.",
+  ],
+];
+function Profiles({ chess = false }) {
+  const items = Object.entries(profiles).filter(
+    ([name, p]) => p.url && (name === "Chess") === chess,
   );
-};
+  return items.length ? (
+    <section>
+      <h2>{chess ? "Outside work" : "Practice"}</h2>
+      <div className="pair">
+        {items.map(([name, p]) => (
+          <div key={name}>
+            <h3>
+              {name} {p.username}
+            </h3>
+            {p.updated && (
+              <>
+                <dl>
+                  {Object.entries(p.stats).map(
+                    ([key, value]) =>
+                      value != null &&
+                      value !== "" && (
+                        <div key={key}>
+                          <dt>{key}</dt>
+                          <dd>{value}</dd>
+                        </div>
+                      ),
+                  )}
+                </dl>
+                <small>Updated {p.updated}</small>
+              </>
+            )}
+            <p>
+              <a href={p.url}>View profile ↗</a>
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  ) : null;
+}
+const post = "/blog/phishblock/";
+function Home() {
+  const reduce = useReducedMotion();
+  return (
+    <main id="main">
+      <motion.div
+        id="about"
+        className="intro"
+        initial={reduce ? false : { y: 10 }}
+        animate={{ y: 0 }}
+      >
+        <h1>
+          Katlego Munisola<span>.</span>
+        </h1>
+        <h2>Computer technician moving into cybersecurity.</h2>
+        <p>
+          I support IT systems and networks at the Civil Aviation Authority of
+          Botswana, and I practise security on Hack The Box and TryHackMe.
+        </p>
+        <div className="actions">
+          <a className="button" href={post}>
+            Read my PhishBlock write-up <ArrowUpRight />
+          </a>
+          <a href="#projects">
+            View projects <ArrowDown />
+          </a>
+        </div>
+      </motion.div>
+      <section id="projects">
+        <h2>Selected projects</h2>
+        <div className="pair">
+          {projects.map(([title, slug, stack, problem, work, result], i) => {
+            const Icon = [ShieldCheck, Apple, MapPin][i];
+            return (
+              <article key={slug}>
+                <div className={"art art" + i} aria-hidden="true">
+                  <Icon strokeWidth={1.2} />
+                  <b>
+                    0{i + 1} / {["DEFENCE", "HEALTH", "MAPS"][i]}
+                  </b>
+                </div>
+                <div>
+                  <small>{stack}</small>
+                  <h3>{title}</h3>
+                  <p>
+                    {problem} {work}
+                  </p>
+                  <p>{result}</p>
+                  <div className="actions">
+                    {!i && <a href={post}>Read the write-up →</a>}
+                    <a href={github + "/" + slug}>
+                      GitHub <ArrowUpRight />
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+      <Profiles />
+      <section id="experience">
+        <h2>Experience</h2>
+        <div className="row">
+          <small>Current</small>
+          <div>
+            <h3>Computer Technician</h3>Civil Aviation Authority of Botswana
+            <p>I provide IT and network support.</p>
+          </div>
+        </div>
+        <div className="row">
+          <small>Jun – Jul 2023</small>
+          <div>
+            <h3>DevOps Intern</h3>Botswana Telecommunications Corporation
+            <p>
+              I worked on a SIM registration site, integrated the BOCRA API and
+              supported the team’s build and deployment workflows. I also helped
+              improve the PASELA mobile app.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="education">
+        <h2>Education & training</h2>
+        <div className="row">
+          <small>Sep 2026</small>
+          <div>
+            <h3>BSc Computer Science and Software Engineering</h3>Botswana
+            International University of Science and Technology
+          </div>
+        </div>
+        <div className="row">
+          <small>Courses</small>
+          <div>
+            Endpoint Security and Introduction to IoT · Cisco Networking Academy
+            <br />
+            Aspire Leaders Program · Aspire Institute (2025)
+            <br />
+            Online Leadership Course · MCW Global (2024)
+          </div>
+        </div>
+        <div className="row">
+          <small>Job simulation</small>
+          <div>Cyber Security Consulting · PwC US via Forage (2026)</div>
+        </div>
+      </section>
+      <Profiles chess />
+    </main>
+  );
+}
+export default function App() {
+  const [open, set] = useState(false);
+  const [dark, theme] = useState(
+    document.documentElement.dataset.theme === "dark",
+  );
+  const blog = location.pathname.startsWith("/blog");
+  return (
+    <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <header
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            set(false);
+            document.getElementById("menu")?.focus();
+          }
+        }}
+      >
+        <a className="logo" href="/">
+          KM<span>.</span>
+        </a>
+        <button
+          id="menu"
+          aria-label="Navigation"
+          aria-expanded={open}
+          onClick={() => set(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <nav className={open ? "open" : ""} onClick={() => set(false)}>
+          <a href="/#projects">Projects</a>
+          <a href="/#experience">Experience</a>
+          <a href="/blog/" aria-current={blog ? "page" : undefined}>
+            Blog
+          </a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <button
+          aria-label="Dark mode"
+          aria-pressed={dark}
+          onClick={() => {
+            const value = dark ? "light" : "dark";
+            document.documentElement.dataset.theme = value;
+            theme(!dark);
+            localStorage.setItem("katlego-portfolio-theme", value);
+          }}
+        >
+          {dark ? <Sun /> : <Moon />}
+        </button>
+      </header>
+      {!blog && <Home />}
 
-export default App;
+      {createPortal(
+        <footer id="contact">
+          <h2>Get in touch</h2>
+          <div className="actions">
+            <a href="mailto:munisolawork@gmail.com">munisolawork@gmail.com</a>
+            <a href={linkedin}>LinkedIn ↗</a>
+            <a href={github}>GitHub ↗</a>
+            <a href="/resume.pdf">Résumé ↗</a>
+          </div>
+        </footer>,
+        document.getElementById("bottom")!,
+      )}
+    </>
+  );
+}
