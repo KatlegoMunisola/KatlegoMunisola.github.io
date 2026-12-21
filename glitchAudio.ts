@@ -28,7 +28,8 @@ function unlock() {
   try {
     context ??= new AudioContext();
     void loadClip(context).catch(() => {});
-    if (context.state === "suspended") void context.resume().catch(() => {});
+    if (context.state !== "running" && context.state !== "closed")
+      void context.resume().catch(() => {});
   } catch {
     /* Visual effects work without Web Audio. */
   }

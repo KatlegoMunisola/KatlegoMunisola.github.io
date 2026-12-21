@@ -23,7 +23,19 @@ body {
     17px/1.65 "DM Sans",
     Arial,
     sans-serif;
-  width: min(1100px, 89%);
+  width: min(
+    1100px,
+    89%,
+    calc(
+      100% - 2 *
+        max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)) -
+        32px
+    )
+  );
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: auto;
 }
 header,
@@ -51,7 +63,6 @@ button {
   cursor: pointer;
   transition: color 0.2s;
 }
-a:hover,
 [aria-current],
 span,
 small,
@@ -61,6 +72,7 @@ small,
 
 button {
   padding: 10px;
+  justify-content: center;
 }
 svg {
   width: 20px;
@@ -74,7 +86,7 @@ svg {
   top: -100px;
 }
 .skip:focus {
-  top: 5px;
+  top: calc(5px + env(safe-area-inset-top, 0px));
   z-index: 4;
   background: var(--paper);
 }
@@ -283,6 +295,13 @@ pre {
     display: grid;
     position: absolute;
     top: 100%;
+    left: 0;
+    max-height: calc(100vh - 70px);
+    max-height: calc(
+      100dvh - 70px - env(safe-area-inset-top, 0px) -
+        env(safe-area-inset-bottom, 0px)
+    );
+    overflow-y: auto;
     width: 100%;
     background: var(--paper);
     padding: 24px;
@@ -342,7 +361,6 @@ pre {
 [data-theme="dark"] .profileCard {
   background: #192922;
 }
-.profileCard:hover,
 .profileCard:focus-visible {
   text-decoration: none;
   border-color: var(--green);
@@ -475,10 +493,17 @@ pre {
 .profileCard {
   border-radius: 0;
 }
-#projects article:is(:hover, :focus-within) .art {
+#projects article:has(:focus-visible) .art {
   box-shadow:
     0 0 0 1px var(--green),
     0 0 18px color-mix(in srgb, var(--green) 25%, transparent);
+}
+@media (hover: hover) {
+  #projects article:hover .art {
+    box-shadow:
+      0 0 0 1px var(--green),
+      0 0 18px color-mix(in srgb, var(--green) 25%, transparent);
+  }
 }
 @media (max-width: 760px) {
   nav a {
@@ -503,8 +528,13 @@ header button {
   color: var(--green);
   background: var(--surface);
 }
-header button:is(:hover, :focus-visible) {
+header button:focus-visible {
   border-color: var(--green);
+}
+@media (hover: hover) {
+  header button:hover {
+    border-color: var(--green);
+  }
 }
 .intro {
   position: relative;
@@ -544,13 +574,23 @@ footer {
 #writing .entry h2 {
   margin-top: 14px;
 }
-.profileCard:is(:hover, :focus-visible),
-.entry:is(:hover, :focus-within) {
+.profileCard:focus-visible,
+.entry:has(:focus-visible) {
   border-color: var(--green);
   box-shadow:
     inset 3px 0 var(--green),
     0 0 18px color-mix(in srgb, var(--green) 18%, transparent);
   color: var(--ink);
+}
+@media (hover: hover) {
+  .profileCard:hover,
+  .entry:hover {
+    border-color: var(--green);
+    box-shadow:
+      inset 3px 0 var(--green),
+      0 0 18px color-mix(in srgb, var(--green) 18%, transparent);
+    color: var(--ink);
+  }
 }
 #experience .row {
   border-left: 1px solid var(--line);
@@ -573,7 +613,7 @@ footer {
 #progress {
   position: fixed;
   z-index: 10;
-  inset: 0 0 auto;
+  inset: env(safe-area-inset-top, 0px) 0 auto;
   height: 2px;
   transform: scaleX(0);
   transform-origin: left;
@@ -587,14 +627,27 @@ a:not(.button, .profileCard) {
   background-repeat: no-repeat;
   padding-bottom: 3px;
 }
-a:not(.button, .profileCard):is(:hover, :focus-visible, [aria-current]) {
+a:not(.button, .profileCard):is(:focus-visible, [aria-current]) {
   background-size: 100% 2px;
   color: var(--green);
 }
-.actions .button:is(:focus-visible, :hover) {
+@media (hover: hover) {
+  a:not(.button, .profileCard):hover {
+    background-size: 100% 2px;
+    color: var(--green);
+  }
+}
+.actions .button:focus-visible {
   box-shadow: inset 0 0 0 3px var(--ink);
   background: var(--ink);
   color: var(--paper);
+}
+@media (hover: hover) {
+  .actions .button:hover {
+    box-shadow: inset 0 0 0 3px var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 :focus-visible {
   outline: 3px solid var(--green);
@@ -622,10 +675,17 @@ a:not(.button, .profileCard):is(:hover, :focus-visible, [aria-current]) {
   #progress {
     transition: none;
   }
-  #projects article:is(:hover, :focus-within),
-  .entry:is(:hover, :focus-within),
-  .profileCard:is(:hover, :focus-visible) {
+  #projects article:has(:focus-visible),
+  .entry:has(:focus-visible),
+  .profileCard:focus-visible {
     transform: translateY(-3px);
+  }
+  @media (hover: hover) {
+    #projects article:hover,
+    .entry:hover,
+    .profileCard:hover {
+      transform: translateY(-3px);
+    }
   }
   .revealed {
     animation: enter 0.45s ease-out;
@@ -678,11 +738,13 @@ a:not(.button, .profileCard):is(:hover, :focus-visible, [aria-current]) {
     inset: 0;
     z-index: 20;
     pointer-events: none;
+    background: var(--line);
     background: repeating-linear-gradient(
       0deg,
       transparent 0 3px,
       color-mix(in srgb, var(--green) 20%, transparent) 3px 4px
     );
+    -webkit-backdrop-filter: contrast(135%) saturate(150%);
     backdrop-filter: contrast(135%) saturate(150%);
   }
   body:has(.theme-glitch) :is(h1, .logo) {
@@ -791,5 +853,94 @@ a:not(.button, .profileCard):is(:hover, :focus-visible, [aria-current]) {
   30%,
   80% {
     text-shadow: -2px 0 var(--green);
+  }
+}
+
+@media (hover: hover) {
+  a:hover {
+    color: var(--green);
+  }
+  .profileCard:hover {
+    color: var(--ink);
+  }
+}
+html {
+  background-color: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  overflow-wrap: anywhere;
+}
+:is(.pair, .row, .actions, .identity) > * {
+  min-width: 0;
+}
+a,
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(94, 165, 130, 0.24);
+}
+a:active,
+button:active {
+  opacity: 0.72;
+}
+button,
+nav a,
+.actions a,
+.logo,
+.skip,
+#writing a {
+  min-height: 44px;
+  min-width: 44px;
+}
+nav a,
+.skip,
+.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#writing a {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+#writing p a {
+  line-height: 44px;
+  margin-block: -6px;
+}
+#writing h2 a,
+#writing h3 a {
+  padding-block: 5px;
+  margin-block: -5px;
+}
+#writing pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  nav.open {
+    gap: 8px;
+    padding: 12px 24px;
+  }
+  nav a {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 360px) {
+  .actions .button {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  .identity strong {
+    overflow-wrap: anywhere;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
