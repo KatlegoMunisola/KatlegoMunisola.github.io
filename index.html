@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf8f1">
 <title>Katlego Munisola — IT support and cybersecurity</title>
 <meta name="description" content="Assistant computer technician in Botswana practising cybersecurity. Explore my projects, DevOps experience and technical writing.">
 <link rel="canonical" href="https://katlego.tech/">
@@ -13,5 +14,13 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=IBM+Plex+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="/index.css">
-<script>document.documentElement.dataset.theme=(()=>{try{return localStorage.getItem('katlego-portfolio-theme')}catch{return null}})()||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
+<script>
+  function applyPortfolioTheme(value) {
+    document.documentElement.dataset.theme=value;
+    document.querySelector('meta[name="theme-color"]').content=value==='dark'?'#101b17':'#faf8f1';
+  }
+  let savedTheme;
+  try { savedTheme=localStorage.getItem('katlego-portfolio-theme') } catch {}
+  applyPortfolioTheme(savedTheme==='dark'||savedTheme==='light'?savedTheme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+</script>
 </head><body><div id="root"></div><div id="article"></div><div id="bottom"></div><script type="module" src="/index.tsx"></script></body></html>

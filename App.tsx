@@ -258,14 +258,24 @@ function Home({ replay }: { replay: number }) {
     </main>
   );
 }
+declare global {
+  interface Window {
+    applyPortfolioTheme: (value: "light" | "dark") => void;
+  }
+}
 function usePageEffects() {
   useEffect(() => {
     const root = document.documentElement;
     const progress = document.getElementById("progress")!;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let observer: IntersectionObserver | undefined;
+    let frame = 0;
     function update() {
-      const range = root.scrollHeight - innerHeight;
+      if (!frame) frame = requestAnimationFrame(paintProgress);
+    }
+    function paintProgress() {
+      frame = 0;
+      const range = root.scrollHeight - root.clientHeight;
       progress.style.transform =
         "scaleX(" +
         (range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0) +
@@ -295,10 +305,13 @@ function usePageEffects() {
     resize.observe(document.body);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("resize", update);
     motion.addEventListener("change", reveal);
     return () => {
       observer?.disconnect();
       resize.disconnect();
+      cancelAnimationFrame(frame);
+      window.visualViewport?.removeEventListener("resize", update);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
       motion.removeEventListener("change", reveal);
@@ -313,6 +326,11 @@ export default function App() {
   const [dark, theme] = useState(
     document.documentElement.dataset.theme === "dark",
   );
+  useEffect(() => {
+    if (!switching) return;
+    const reset = window.setTimeout(() => setSwitching(false), 550);
+    return () => clearTimeout(reset);
+  }, [switching, dark]);
   const blog = location.pathname.startsWith("/blog");
   return (
     <>
@@ -341,13 +359,18 @@ export default function App() {
         </a>
         <button
           id="menu"
+          aria-controls="navigation"
           aria-label="Navigation"
           aria-expanded={open}
           onClick={() => set(!open)}
         >
           {open ? <X /> : <Menu />}
         </button>
-        <nav className={open ? "open" : ""} onClick={() => set(false)}>
+        <nav
+          id="navigation"
+          className={open ? "open" : ""}
+          onClick={() => set(false)}
+        >
           <a href="/#projects">Projects</a>
           <a href="/#experience">Experience</a>
           <a href="/blog/" aria-current={blog ? "page" : undefined}>
@@ -373,7 +396,7 @@ export default function App() {
           aria-pressed={dark}
           onClick={() => {
             const value = dark ? "light" : "dark";
-            document.documentElement.dataset.theme = value;
+            window.applyPortfolioTheme(value);
             setSwitching(
               !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
             );
