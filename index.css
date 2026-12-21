@@ -1,23 +1,31 @@
 @import "tailwindcss";
-@import "highlight.js/styles/github-dark.css";
 :root {
-  --paper: #faf8f1;
-  --ink: #192820;
-  --green: #145941;
-  --line: #ccd1c7;
-  --soft: #43574d;
+  --paper: #f4f5f0;
+  --surface: #fff;
+  --ink: #14252d;
+  --soft: #485e68;
+  --accent: #006775;
+  --amber: #885000;
+  --line: #b3c7c8;
+  --mono: "IBM Plex Mono", Consolas, monospace;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --paper: #101b17;
-  --ink: #f3f2e9;
-  --green: #92dfbb;
-  --line: #394a41;
-  --soft: #bdccc3;
+  --paper: #070b10;
+  --surface: #0e151d;
+  --ink: #e6f1f5;
+  --soft: #a0b4bf;
+  --accent: #00f5ff;
+  --amber: #ffb547;
+  --line: #28404c;
   color-scheme: dark;
 }
 body {
-  background: var(--paper);
+  --grid: color-mix(in srgb, var(--accent) 5%, transparent);
+  background:
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px), var(--paper);
+  background-size: 32px 32px;
   color: var(--ink);
   font:
     17px/1.65 "DM Sans",
@@ -53,15 +61,13 @@ button {
 }
 a:hover,
 [aria-current],
-span,
+h1 span,
+.logo span,
 small,
 .actions a {
-  color: var(--green);
+  color: var(--accent);
 }
-a:hover {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
+
 button {
   padding: 10px;
 }
@@ -85,19 +91,16 @@ h1,
 h2,
 h3,
 .logo {
-  font:
-    400 2rem/1.12 "DM Serif Display",
-    Georgia,
-    serif;
+  font: 600 1.8rem/1.18 var(--mono);
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(3.3rem, 9vw, 7.7rem);
+  font-size: clamp(2.85rem, 8.9vw, 6.65rem);
   letter-spacing: -0.055em;
 }
 h2 {
-  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-size: clamp(1.85rem, 3.4vw, 2.85rem);
   margin-bottom: 40px;
 }
 h3 {
@@ -107,11 +110,8 @@ h3 {
   padding: clamp(48px, 8vw, 108px) 0;
 }
 .intro h2 {
-  font:
-    500 clamp(21px, 2.55vw, 34px) / 1.25 "DM Sans",
-    Arial,
-    sans-serif;
-  color: var(--green);
+  font: 500 clamp(19px, 2.15vw, 29px) / 1.35 var(--mono);
+  color: var(--accent);
   margin: 16px 0 22px;
 }
 .intro p {
@@ -132,10 +132,10 @@ p {
   gap: 8px;
 }
 .actions .button {
-  background: var(--green);
+  background: var(--accent);
   color: var(--paper);
   padding: 14px 20px;
-  border-radius: 6px;
+  clip-path: var(--cut);
 }
 section,
 footer,
@@ -161,41 +161,66 @@ footer,
   overflow: hidden;
   min-height: 240px;
   background:
-    repeating-radial-gradient(circle, #ffffff23 0 1px, transparent 2px 27px),
-    #104737;
-  color: #fffce8;
-  border-radius: 8px;
+    radial-gradient(
+      circle at center,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px), var(--paper);
+  background-size:
+    auto,
+    16px 16px,
+    16px 16px;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  clip-path: var(--cut);
   margin-bottom: 20px;
 }
 .art0 {
   min-height: 350px;
   margin: 0;
 }
-.art1 {
-  background:
-    repeating-linear-gradient(115deg, #ffffff14 0 1px, transparent 1px 20px),
-    #88442f;
+.art:before,
+.art:after {
+  content: "";
+  position: absolute;
+  aspect-ratio: 1;
+  width: 160px;
+  border: 1px solid currentColor;
+  opacity: 0.55;
 }
-.art2 {
-  background:
-    repeating-linear-gradient(30deg, #ffffff22 0 2px, transparent 2px 48px),
-    repeating-linear-gradient(120deg, #ffffff26 0 1px, transparent 1px 28px),
-    #244c63;
+.art:after {
+  width: 210px;
+  border-style: dashed;
+  opacity: 0.35;
 }
 .art0:before,
 .art0:after {
-  position: absolute;
-  content: "";
-  width: 210px;
-  height: 210px;
-  border: 1px solid #ffffff55;
   border-radius: 50%;
-  box-shadow: 0 0 0 12px #ffffff0c;
+}
+.art0:before {
+  box-shadow:
+    0 0 0 14px var(--grid),
+    0 0 0 46px var(--grid);
 }
 .art0:after {
-  width: 290px;
-  height: 290px;
-  border-style: dashed;
+  width: 264px;
+  background: repeating-conic-gradient(
+    currentColor 0 1deg,
+    transparent 1deg 6deg
+  );
+  mask: radial-gradient(circle, transparent 65%, black 66%);
+}
+.art1:before,
+.art1:after {
+  transform: rotate(45deg);
+  border-radius: 24%;
+}
+.art2:before,
+.art2:after {
+  transform: rotate(30deg);
+  box-shadow: 0 0 0 14px var(--grid);
 }
 .art svg {
   width: 95px;
@@ -232,7 +257,7 @@ dl div {
   padding: 64px 0;
 }
 #writing h1 {
-  font-size: clamp(40px, 6vw, 72px);
+  font-size: clamp(28px, 5vw, 52px);
   margin: 24px 0;
 }
 #writing h2 {
@@ -245,7 +270,7 @@ dl div {
   margin: 20px 0;
 }
 #writing a {
-  color: var(--green);
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -322,9 +347,6 @@ pre {
   }
 }
 
-.profiles {
-  background: radial-gradient(var(--line) 0.9px, transparent 1px) 0 0/24px 24px;
-}
 .profiles h3 {
   font:
     600 13px/1.5 "IBM Plex Mono",
@@ -336,23 +358,7 @@ pre {
 }
 .profileCard {
   display: block;
-  background: color-mix(in srgb, var(--paper), white 60%);
-  border: 1px solid var(--line);
-  border-radius: 20px;
   padding: clamp(16px, 2vw, 24px);
-  box-shadow:
-    0 14px 24px -15px #162d2638,
-    0 2px 4px #182e2410;
-  transition: border-color 0.2s;
-}
-[data-theme="dark"] .profileCard {
-  background: #192922;
-}
-.profileCard:hover,
-.profileCard:focus-visible {
-  text-decoration: none;
-  border-color: var(--green);
-  color: var(--ink);
 }
 .identity {
   display: flex;
@@ -383,32 +389,18 @@ pre {
   align-self: flex-start;
   width: 27px;
   height: 27px;
-  color: #608800;
-  stroke-width: 1.7;
-}
-[data-theme="dark"] .identity > svg {
-  color: #bcfb36;
+  color: var(--amber);
 }
 .avatar {
   display: grid;
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 15px;
-  color: white;
-  font: bold 20px Georgia;
-  background-color: #184937;
-}
-.sky {
-  background: linear-gradient(140deg, #305965, #142740);
-}
-.forest {
-  background: linear-gradient(135deg, #347459, #10281d);
-}
-.board {
-  background:
-    repeating-conic-gradient(#ffffff19 0 25%, transparent 0 50%) 0/28px 28px,
-    #193d2e;
+  color: var(--accent);
+  font: 600 20px var(--mono);
+  border: 1px solid var(--accent);
+  background: repeating-conic-gradient(var(--grid) 0 25%, transparent 0 50%)
+    0/28px 28px;
 }
 .profileCard dl {
   display: flex;
@@ -430,8 +422,8 @@ pre {
   position: absolute;
   left: 0;
   top: 7px;
-  fill: #b1f531;
-  stroke: #192820;
+  fill: var(--grid);
+  stroke: var(--accent);
   width: 22px;
   height: 22px;
 }
@@ -466,5 +458,300 @@ pre {
   }
   .identity > svg {
     width: 20px;
+  }
+}
+
+body {
+  --cut: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+}
+nav,
+.actions,
+.identity strong,
+.profileCard dd,
+code {
+  font-family: var(--mono);
+}
+nav,
+.actions {
+  font-size: 14px;
+}
+.logo span,
+.intro h1 span,
+.identity > svg {
+  color: var(--amber);
+}
+header button {
+  border: 1px solid var(--line);
+  color: var(--accent);
+  background: var(--surface);
+}
+header button:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+}
+.intro {
+  position: relative;
+}
+.intro:after,
+section:before,
+footer:before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  height: 3px;
+  width: 60px;
+  background: repeating-linear-gradient(
+    115deg,
+    var(--accent) 0 4px,
+    transparent 4px 7px
+  );
+}
+section,
+footer {
+  position: relative;
+}
+#projects article,
+.entry,
+.profileCard {
+  position: relative;
+  padding: clamp(16px, 2vw, 26px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  --edge: var(--accent);
+  box-shadow: inset 3px 0 var(--edge);
+}
+#projects article:before,
+.entry:before,
+.profileCard:before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto auto;
+  width: 17px;
+  height: 17px;
+  background: linear-gradient(
+    45deg,
+    transparent 46%,
+    var(--accent) 47% 52%,
+    var(--paper) 53%
+  );
+  pointer-events: none;
+}
+.entry {
+  margin-top: 28px;
+}
+#writing .entry h2 {
+  margin-top: 14px;
+}
+#projects article:is(:hover, :focus-within),
+.profileCard:is(:hover, :focus-visible),
+.entry:is(:hover, :focus-within) {
+  border-color: var(--accent);
+  box-shadow:
+    inset 3px 0 var(--accent),
+    0 0 18px color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--ink);
+}
+#experience .row {
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+  position: relative;
+}
+#experience .row:before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 24px;
+  width: 9px;
+  height: 9px;
+  background: var(--paper);
+  border: 2px solid var(--accent);
+}
+#education .row {
+  border-top: 1px solid var(--line);
+}
+.art b {
+  background: var(--paper);
+  padding: 3px 8px;
+  border-left: 2px solid var(--amber);
+}
+#progress {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--accent);
+  pointer-events: none;
+}
+a:not(.button, .profileCard) {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 0 2px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  padding-bottom: 3px;
+}
+a:not(.button, .profileCard):is(:hover, :focus-visible, [aria-current]) {
+  background-size: 100% 2px;
+  color: var(--accent);
+}
+.actions .button:is(:focus-visible, :hover) {
+  box-shadow: inset 0 0 0 3px var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 4px;
+}
+.actions .button:focus-visible {
+  outline-offset: -6px;
+  outline-color: var(--paper);
+}
+pre code.hljs {
+  display: block;
+  overflow: auto;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 1em;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+}
+.hljs-keyword,
+.hljs-title,
+.hljs-tag,
+.hljs-attr {
+  color: var(--accent);
+}
+.hljs-number,
+.hljs-string,
+.hljs-literal {
+  color: var(--amber);
+}
+.hljs-comment {
+  color: var(--soft);
+}
+@media (max-width: 960px) {
+  .pair article,
+  .pair article > div {
+    min-width: 0;
+  }
+  .pair article:first-child {
+    gap: 20px;
+  }
+  .row h3 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .intro h1 {
+    font-size: clamp(2.6rem, 15vw, 5rem);
+  }
+  .intro h2 {
+    font-size: 19px;
+  }
+  .actions {
+    font-size: clamp(12px, 3.5vw, 14px);
+  }
+  .actions a {
+    min-height: 44px;
+  }
+  .actions .button {
+    padding: 12px 10px;
+  }
+  .row h3,
+  #writing h2 {
+    font-size: 22px;
+  }
+  nav.open {
+    gap: 0;
+  }
+  nav a {
+    padding: 12px 0;
+  }
+  .art b {
+    left: 6px;
+    bottom: 6px;
+  }
+  .art0:after {
+    width: 190px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  body *,
+  body *:before,
+  body *:after {
+    transition:
+      background-color 0.4s,
+      color 0.4s,
+      border-color 0.4s,
+      fill 0.4s,
+      stroke 0.4s,
+      background-size 0.25s,
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+  #progress {
+    transition: none;
+  }
+  #projects article:is(:hover, :focus-within),
+  .entry:is(:hover, :focus-within),
+  .profileCard:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+  }
+  .revealed {
+    animation: enter 0.45s ease-out;
+  }
+  .intro h1 {
+    position: relative;
+  }
+  .intro .slice:after {
+    content: attr(data-name);
+    position: absolute;
+    inset: 0;
+    color: var(--accent);
+    pointer-events: none;
+    opacity: 0;
+    animation: slice 0.35s steps(1) 1;
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slice {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+    clip-path: inset(25% 0 58%);
+    transform: translateX(4px);
+  }
+  35% {
+    clip-path: inset(68% 0 19%);
+    transform: translateX(-4px);
+  }
+  60% {
+    clip-path: inset(44% 0 49%);
+    transform: translateX(2px);
+  }
+  80% {
+    opacity: 0;
   }
 }
