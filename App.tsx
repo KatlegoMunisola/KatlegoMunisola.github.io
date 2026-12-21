@@ -209,7 +209,8 @@ function Home() {
         <div className="row">
           <small>Current</small>
           <div>
-            <h3>Assistant Computer Technician</h3>Civil Aviation Authority of Botswana
+            <h3>Assistant Computer Technician</h3>Civil Aviation Authority of
+            Botswana
             <p>I provide IT and network support.</p>
           </div>
         </div>
@@ -303,12 +304,21 @@ function usePageEffects() {
 export default function App() {
   usePageEffects();
   const [open, set] = useState(false);
+  const [switching, setSwitching] = useState(false);
   const [dark, theme] = useState(
     document.documentElement.dataset.theme === "dark",
   );
   const blog = location.pathname.startsWith("/blog");
   return (
     <>
+      {switching && (
+        <div
+          key={String(dark)}
+          aria-hidden="true"
+          className="theme-glitch"
+          onAnimationEnd={() => setSwitching(false)}
+        />
+      )}
       <div id="progress" aria-hidden="true" />
       <a className="skip" href="#main">
         Skip to content
@@ -346,6 +356,9 @@ export default function App() {
           onClick={() => {
             const value = dark ? "light" : "dark";
             document.documentElement.dataset.theme = value;
+            setSwitching(
+              !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+            );
             theme(!dark);
             try {
               localStorage.setItem("katlego-portfolio-theme", value);
