@@ -15,3 +15,9 @@ Only posts with draft set to false are built. Draft files remain visible in the 
 In profiles.ts enter the public URL and username for each account. Fill in the updated date and any verified stats together. Leave unknown values null. Use a Chess.com or Lichess URL for Chess. Blank URLs hide cards and missing dates hide stats.
 
 Keep employer information general. Review the homepage and public/resume.pdf together before publishing.
+
+## Glitch audio
+
+The header speaker control opts into the bundled tech-transition.wav sound and remembers the choice. On the homepage, enabling sound replays the name animation. Browsers may silence initial playback until the visitor interacts. Reduced motion suppresses both glitch effects and their audio.
+
+For a new glitch, prefix the main CSS keyframe name with `glitch-` and run it under `prefers-reduced-motion: no-preference`. The shared listener plays a cue on animation start. Leave supporting layers unprefixed to avoid duplicate cues. The name animation gets a second pulse at its second visual burst.

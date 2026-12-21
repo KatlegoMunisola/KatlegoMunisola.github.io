@@ -640,11 +640,41 @@ a:not(.button, .profileCard):is(:hover, :focus-visible, [aria-current]) {
     color: var(--green);
     pointer-events: none;
     opacity: 0;
-    animation: slice 1.2s steps(1) 1;
+    animation: glitch-name 1.2s steps(1) 1;
     transition: none;
+  }
+  /* A single scan per card entry, shared by pointer and keyboard. */
+  #projects article {
+    position: relative;
+  }
+  @media (hover: hover) {
+    :is(#projects article, .entry, .profileCard):hover {
+      --card-scan: glitch-theme;
+      --card-title: split;
+    }
+  }
+  :is(#projects article, .entry, .profileCard):is(
+    :focus-visible,
+    :has(:focus-visible)
+  ) {
+    --card-scan: glitch-theme;
+    --card-title: split;
+  }
+  :is(#projects article, .entry, .profileCard) :is(h3, h2 a, .identity strong) {
+    animation: var(--card-title, none) 320ms steps(1) 1;
+  }
+  :is(#projects article, .entry, .profileCard)::after {
+    content: "";
+    position: absolute;
+    opacity: 0;
+    animation: var(--card-scan, none) 320ms steps(1) 1;
   }
   .theme-glitch {
     position: fixed;
+    animation: glitch-theme 400ms steps(1) both;
+  }
+  .theme-glitch,
+  :is(#projects article, .entry, .profileCard)::after {
     inset: 0;
     z-index: 20;
     pointer-events: none;
@@ -654,7 +684,6 @@ a:not(.button, .profileCard):is(:hover, :focus-visible, [aria-current]) {
       color-mix(in srgb, var(--green) 20%, transparent) 3px 4px
     );
     backdrop-filter: contrast(135%) saturate(150%);
-    animation: signal 400ms steps(1) both;
   }
   body:has(.theme-glitch) :is(h1, .logo) {
     animation: split 400ms steps(1);
@@ -674,7 +703,7 @@ a:not(.button, .profileCard):is(:hover, :focus-visible, [aria-current]) {
     transform: none;
   }
 }
-@keyframes slice {
+@keyframes glitch-name {
   0%,
   100% {
     opacity: 0;
@@ -706,7 +735,7 @@ a:not(.button, .profileCard):is(:hover, :focus-visible, [aria-current]) {
     transform: translateX(-2px);
   }
 }
-@keyframes signal {
+@keyframes glitch-theme {
   0%,
   100% {
     opacity: 0;
