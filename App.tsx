@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
-import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useState, useEffect } from "react";
+
 import {
   ArrowUpRight,
   ArrowDown,
@@ -146,19 +146,18 @@ function Profiles({ chess = false }) {
 }
 const post = "/blog/phishblock/";
 function Home() {
-  const reduce = useReducedMotion();
   return (
     <main id="main">
-      <motion.div
-        id="about"
-        className="intro"
-        initial={reduce ? false : { y: 10 }}
-        animate={{ y: 0 }}
-      >
+      <div id="about" className="intro">
         <h1>
+          <span
+            aria-hidden="true"
+            className="slice"
+            data-name="Katlego Munisola."
+          />
           Katlego Munisola<span>.</span>
         </h1>
-        <h2>Computer technician moving into cybersecurity.</h2>
+        <h2>Assistant computer technician moving into cybersecurity.</h2>
         <p>
           I support IT systems and networks at the Civil Aviation Authority of
           Botswana, and I practise security on Hack The Box and TryHackMe.
@@ -171,7 +170,7 @@ function Home() {
             View projects <ArrowDown />
           </a>
         </div>
-      </motion.div>
+      </div>
       <section id="projects">
         <h2>Selected projects</h2>
         <div className="pair">
@@ -210,7 +209,7 @@ function Home() {
         <div className="row">
           <small>Current</small>
           <div>
-            <h3>Computer Technician</h3>Civil Aviation Authority of Botswana
+            <h3>Assistant Computer Technician</h3>Civil Aviation Authority of Botswana
             <p>I provide IT and network support.</p>
           </div>
         </div>
@@ -254,7 +253,55 @@ function Home() {
     </main>
   );
 }
+function usePageEffects() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const progress = document.getElementById("progress")!;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let observer: IntersectionObserver | undefined;
+    function update() {
+      const range = root.scrollHeight - innerHeight;
+      progress.style.transform =
+        "scaleX(" +
+        (range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0) +
+        ")";
+    }
+    function reveal() {
+      observer?.disconnect();
+      if (motion.matches || !("IntersectionObserver" in window)) return;
+      observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          if (!entry.target.matches(":focus-within,:target"))
+            entry.target.classList.add("revealed");
+          observer?.unobserve(entry.target);
+        }
+      });
+      document
+        .querySelectorAll("main section, .entry, #writing article, footer")
+        .forEach((el) => {
+          if (el.getBoundingClientRect().top >= innerHeight)
+            observer?.observe(el);
+        });
+    }
+    reveal();
+    update();
+    const resize = new ResizeObserver(update);
+    resize.observe(document.body);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    motion.addEventListener("change", reveal);
+    return () => {
+      observer?.disconnect();
+      resize.disconnect();
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      motion.removeEventListener("change", reveal);
+    };
+  }, []);
+}
 export default function App() {
+  usePageEffects();
   const [open, set] = useState(false);
   const [dark, theme] = useState(
     document.documentElement.dataset.theme === "dark",
@@ -262,6 +309,7 @@ export default function App() {
   const blog = location.pathname.startsWith("/blog");
   return (
     <>
+      <div id="progress" aria-hidden="true" />
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -299,7 +347,11 @@ export default function App() {
             const value = dark ? "light" : "dark";
             document.documentElement.dataset.theme = value;
             theme(!dark);
-            localStorage.setItem("katlego-portfolio-theme", value);
+            try {
+              localStorage.setItem("katlego-portfolio-theme", value);
+            } catch {
+              /* Storage may be disabled. */
+            }
           }}
         >
           {dark ? <Sun /> : <Moon />}

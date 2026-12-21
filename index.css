@@ -58,10 +58,7 @@ small,
 .actions a {
   color: var(--green);
 }
-a:hover {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-}
+
 button {
   padding: 10px;
 }
@@ -322,9 +319,6 @@ pre {
   }
 }
 
-.profiles {
-  background: radial-gradient(var(--line) 0.9px, transparent 1px) 0 0/24px 24px;
-}
 .profiles h3 {
   font:
     600 13px/1.5 "IBM Plex Mono",
@@ -466,5 +460,218 @@ pre {
   }
   .identity > svg {
     width: 20px;
+  }
+}
+:root {
+  --surface: color-mix(in srgb, var(--paper), white 60%);
+}
+:root[data-theme="dark"] {
+  --surface: #192922;
+}
+.actions .button {
+  clip-path: var(--cut);
+  border-radius: 0;
+}
+.profileCard {
+  border-radius: 0;
+}
+#projects article:is(:hover, :focus-within) .art {
+  box-shadow:
+    0 0 0 1px var(--green),
+    0 0 18px color-mix(in srgb, var(--green) 25%, transparent);
+}
+@media (max-width: 760px) {
+  nav a {
+    min-height: 44px;
+  }
+  .actions a {
+    min-height: 44px;
+  }
+}
+body {
+  --cut: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+}
+header button {
+  border: 1px solid var(--line);
+  color: var(--green);
+  background: var(--surface);
+}
+header button:is(:hover, :focus-visible) {
+  border-color: var(--green);
+}
+.intro {
+  position: relative;
+}
+
+section,
+footer {
+  position: relative;
+}
+.entry,
+.profileCard {
+  position: relative;
+  padding: clamp(16px, 2vw, 26px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  --edge: var(--green);
+  box-shadow: inset 3px 0 var(--edge);
+}
+.entry:before,
+.profileCard:before {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto auto;
+  width: 17px;
+  height: 17px;
+  background: linear-gradient(
+    45deg,
+    transparent 46%,
+    var(--green) 47% 52%,
+    var(--paper) 53%
+  );
+  pointer-events: none;
+}
+.entry {
+  margin-top: 28px;
+}
+#writing .entry h2 {
+  margin-top: 14px;
+}
+.profileCard:is(:hover, :focus-visible),
+.entry:is(:hover, :focus-within) {
+  border-color: var(--green);
+  box-shadow:
+    inset 3px 0 var(--green),
+    0 0 18px color-mix(in srgb, var(--green) 18%, transparent);
+  color: var(--ink);
+}
+#experience .row {
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+  position: relative;
+}
+#experience .row:before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 24px;
+  width: 9px;
+  height: 9px;
+  background: var(--paper);
+  border: 2px solid var(--green);
+}
+#education .row {
+  border-top: 1px solid var(--line);
+}
+#progress {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--green);
+  pointer-events: none;
+}
+a:not(.button, .profileCard) {
+  background-image: linear-gradient(var(--green), var(--green));
+  background-size: 0 2px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  padding-bottom: 3px;
+}
+a:not(.button, .profileCard):is(:hover, :focus-visible, [aria-current]) {
+  background-size: 100% 2px;
+  color: var(--green);
+}
+.actions .button:is(:focus-visible, :hover) {
+  box-shadow: inset 0 0 0 3px var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 4px;
+}
+.actions .button:focus-visible {
+  outline-offset: -6px;
+  outline-color: var(--paper);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  body *,
+  body *:before,
+  body *:after {
+    transition:
+      background-color 0.4s,
+      color 0.4s,
+      border-color 0.4s,
+      fill 0.4s,
+      stroke 0.4s,
+      background-size 0.25s,
+      transform 0.2s,
+      box-shadow 0.2s;
+  }
+  #progress {
+    transition: none;
+  }
+  #projects article:is(:hover, :focus-within),
+  .entry:is(:hover, :focus-within),
+  .profileCard:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+  }
+  .revealed {
+    animation: enter 0.45s ease-out;
+  }
+  .intro h1 {
+    position: relative;
+  }
+  .intro .slice:after {
+    content: attr(data-name);
+    position: absolute;
+    inset: 0;
+    color: var(--green);
+    pointer-events: none;
+    opacity: 0;
+    animation: slice 0.35s steps(1) 1;
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slice {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+    clip-path: inset(25% 0 58%);
+    transform: translateX(4px);
+  }
+  35% {
+    clip-path: inset(68% 0 19%);
+    transform: translateX(-4px);
+  }
+  60% {
+    clip-path: inset(44% 0 49%);
+    transform: translateX(2px);
+  }
+  80% {
+    opacity: 0;
   }
 }
