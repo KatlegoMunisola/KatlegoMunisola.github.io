@@ -321,3 +321,150 @@ pre {
     transition: none !important;
   }
 }
+
+.profiles {
+  background: radial-gradient(var(--line) 0.9px, transparent 1px) 0 0/24px 24px;
+}
+.profiles h3 {
+  font:
+    600 13px/1.5 "IBM Plex Mono",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--soft);
+  margin: 0 0 14px;
+}
+.profileCard {
+  display: block;
+  background: color-mix(in srgb, var(--paper), white 60%);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(16px, 2vw, 24px);
+  box-shadow:
+    0 14px 24px -15px #162d2638,
+    0 2px 4px #182e2410;
+  transition: border-color 0.2s;
+}
+[data-theme="dark"] .profileCard {
+  background: #192922;
+}
+.profileCard:hover,
+.profileCard:focus-visible {
+  text-decoration: none;
+  border-color: var(--green);
+  color: var(--ink);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.identity strong,
+.profileCard dd {
+  font:
+    800 21px/1.2 "DM Sans",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.identity small,
+.profileCard dt {
+  display: block;
+  font:
+    500 12px/1.4 "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.08em;
+  color: var(--soft);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.identity > svg {
+  margin-left: auto;
+  align-self: flex-start;
+  width: 27px;
+  height: 27px;
+  color: #608800;
+  stroke-width: 1.7;
+}
+[data-theme="dark"] .identity > svg {
+  color: #bcfb36;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  color: white;
+  font: bold 20px Georgia;
+  background-color: #184937;
+}
+.sky {
+  background: linear-gradient(140deg, #305965, #142740);
+}
+.forest {
+  background: linear-gradient(135deg, #347459, #10281d);
+}
+.board {
+  background:
+    repeating-conic-gradient(#ffffff19 0 25%, transparent 0 50%) 0/28px 28px,
+    #193d2e;
+}
+.profileCard dl {
+  display: flex;
+  border-top: 1px solid var(--line);
+  margin-top: 17px;
+  padding-top: 16px;
+  justify-content: space-between;
+}
+.profileCard dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  position: relative;
+  gap: 0;
+  border: 0;
+  padding-left: 28px;
+}
+.profileCard dt svg {
+  position: absolute;
+  left: 0;
+  top: 7px;
+  fill: #b1f531;
+  stroke: #192820;
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 960px) {
+  .profileCard dt {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .profileCard dl div {
+    padding-left: 0;
+  }
+  .profileCard dt svg {
+    position: static;
+    display: inline-block;
+    margin-right: 3px;
+    width: 14px;
+    height: 14px;
+  }
+  .identity {
+    gap: 9px;
+  }
+  .identity strong {
+    font-size: 17px;
+  }
+  .avatar {
+    width: 42px;
+    height: 42px;
+    font-size: 16px;
+  }
+  .identity small {
+    font-size: 10px;
+  }
+  .identity > svg {
+    width: 20px;
+  }
+}
