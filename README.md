@@ -18,6 +18,6 @@ Keep employer information general. Review the homepage and public/resume.pdf tog
 
 ## Glitch audio
 
-The header speaker control opts into synthesised sound and remembers the choice. On the homepage, enabling sound replays the name animation. Browsers may silence initial playback until the visitor interacts. Reduced motion suppresses both glitch effects and their audio.
+The header speaker control opts into the bundled tech-transition.wav sound and remembers the choice. On the homepage, enabling sound replays the name animation. Browsers may silence initial playback until the visitor interacts. Reduced motion suppresses both glitch effects and their audio.
 
 For a new glitch, prefix the main CSS keyframe name with `glitch-` and run it under `prefers-reduced-motion: no-preference`. The shared listener plays a cue on animation start. Leave supporting layers unprefixed to avoid duplicate cues. The name animation gets a second pulse at its second visual burst.

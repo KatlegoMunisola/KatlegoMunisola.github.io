@@ -1,7 +1,6 @@
 import { useLayoutEffect, useState } from "react";
 
 const key = "katlego-glitch-audio";
-const duration = 0.264;
 function preference() {
   try {
     return localStorage.getItem(key) === "on";
@@ -10,59 +9,51 @@ function preference() {
   }
 }
 
-// Band-limited radio hiss with irregular crackle and brief reception dips.
-export function pulse(rate: number) {
-  const samples = new Float32Array(Math.ceil(rate * duration));
-  const filter = (hz: number) => 1 - Math.exp((-2 * Math.PI * hz) / rate);
-  const treble = filter(5100),
-    bass = filter(480),
-    decay = Math.exp(-1 / (rate * 0.0025));
-  let seed = 417,
-    high = 0,
-    low = 0,
-    crackle = 0;
-  function random() {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  }
-  for (let i = 0; i < samples.length; i++) {
-    const t = i / rate;
-    if (random() < 55 / rate) crackle = 0.4 + random();
-    crackle *= decay;
-    const noise = (2 * random() - 1) * (0.75 + crackle);
-    high += treble * (noise - high);
-    low += bass * (high - low);
-    const fade = Math.min(1, t / 0.006, (duration - t) / 0.022);
-    const reception =
-      1 -
-      0.65 * Math.exp(-(((t - 0.093) / 0.012) ** 2)) -
-      0.38 * Math.exp(-(((t - 0.19) / 0.021) ** 2));
-    samples[i] = 0.108 * fade * reception * Math.tanh(1.35 * (high - low));
-  }
-  return samples;
+let clip: Promise<AudioBuffer> | undefined;
+function loadClip(ctx: AudioContext) {
+  return (clip ??= fetch("/tech-transition.wav")
+    .then((response) => {
+      if (!response.ok) throw new Error("Audio unavailable");
+      return response.arrayBuffer();
+    })
+    .then((data) => ctx.decodeAudioData(data))
+    .catch((error) => {
+      clip = undefined;
+      throw error;
+    }));
 }
 
 let context: AudioContext | undefined;
 function unlock() {
   try {
     context ??= new AudioContext();
+    void loadClip(context).catch(() => {});
     if (context.state === "suspended") void context.resume().catch(() => {});
   } catch {
     /* Visual effects work without Web Audio. */
   }
 }
-function play() {
-  if (!context || context.state !== "running") return;
-  const buffer = context.createBuffer(
-    1,
-    Math.ceil(context.sampleRate * duration),
-    context.sampleRate,
-  );
-  buffer.getChannelData(0).set(pulse(context.sampleRate));
-  const source = context.createBufferSource();
-  source.buffer = buffer;
-  source.connect(context.destination);
-  source.start();
+async function play() {
+  const ctx = context;
+  if (!ctx) return;
+  try {
+    const buffer = await loadClip(ctx);
+    if (
+      ctx !== context ||
+      ctx.state !== "running" ||
+      document.hidden ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const volume = ctx.createGain();
+    volume.gain.value = 0.45;
+    source.connect(volume).connect(ctx.destination);
+    source.start();
+  } catch {
+    /* Keep navigation usable if the file cannot be decoded. */
+  }
 }
 
 export function useGlitchSound() {
