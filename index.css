@@ -21,7 +21,6 @@ body:has(#about) {
   --page-width: 1280px;
 }
 body {
-  background: var(--paper);
   color: var(--ink);
   font:
     17px/1.65 "DM Sans",
@@ -662,6 +661,9 @@ a:not(.button, .profileCard):is(:focus-visible, [aria-current]) {
   outline-color: var(--paper);
 }
 @media (prefers-reduced-motion: no-preference) {
+  html {
+    transition: background-color 0.4s;
+  }
   body,
   body *,
   body *:before,
