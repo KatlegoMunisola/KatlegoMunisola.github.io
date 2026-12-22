@@ -48,6 +48,7 @@ test("reading tools are scoped to detail pages with unique section targets", () 
   }
   for (const { slug, post, screenshots } of projects) {
     const project = read("dist/projects/" + slug + "/index.html");
+    assert.match(project, /class="repo-link"[^>]*><svg[^>]*lucide-github[\s\S]*?<\/svg>View on GitHub<\/a>/);
     assert.match(project, /class="case-hero"[\s\S]+id="contents"[\s\S]+<article id="writing">/);
     if (screenshots?.length) {
       assert.match(project, /<h2 id="project-screenshots">/);

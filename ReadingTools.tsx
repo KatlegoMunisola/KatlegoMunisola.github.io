@@ -12,18 +12,12 @@ const images = Array.from(content?.querySelectorAll<HTMLImageElement>("article i
 function Contents() {
   const [current, setCurrent] = useState(-1);
   const [fill, setFill] = useState(0);
-  const [percent, setPercent] = useState(0);
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     function update() {
       const rect = content!.getBoundingClientRect();
-      const offset = toggle.current!.offsetHeight;
-      const distance = rect.height + offset - innerHeight;
-      const end = rect.bottom <= innerHeight + 1;
-      setPercent(end ? 100 : Math.max(0, Math.min(99,
-        Math.floor(100 * (offset - rect.top) / Math.max(1, distance)))));
       // Use the same reading line for jumps and for progress within a section.
       const line = parseFloat(getComputedStyle(headings[0]).scrollMarginTop) || 0;
       const tops = headings.map(h => h.getBoundingClientRect().top);
@@ -55,9 +49,7 @@ function Contents() {
     };
   }, []);
 
-  const label = <>Contents <span className="read-meter" style={{
-    ["--read-progress" as string]: percent + "%"
-  }}><b>{percent}%</b></span></>;
+  const progress = (value: number) => ({ ["--section-fill" as string]: value + "%" });
   return <aside className="reader" aria-label="Table of contents"
     onKeyDown={e => {
       if (open && e.key === "Escape") {
@@ -66,9 +58,14 @@ function Contents() {
       }
     }}
     onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
-    <div className="read-title">{label}</div>
+    <div className="read-title">Contents</div>
     <button ref={toggle} aria-controls="read-list" aria-expanded={open}
-      onClick={() => setOpen(!open)}>{label}<ChevronDown /></button>
+      onClick={() => setOpen(!open)} aria-label="Contents">
+      {current >= 0 && !open
+        ? <span className="current-pill" style={progress(fill)}>{headings[current].textContent}</span>
+        : "Contents"}
+      <ChevronDown />
+    </button>
     <ol id="read-list" data-open={open}>
       {headings.map((h, i) =>
         <li key={h.id} className={i < current ? "past" : ""}>
@@ -82,7 +79,7 @@ function Contents() {
               h.scrollIntoView({ behavior: "instant", block: "start" });
               h.focus({ preventScroll: true });
             }}>
-            <span style={{ ["--section-fill" as string]: (i === current ? fill : 0) + "%" }}>
+            <span style={progress(i < current ? 100 : i === current ? fill : 0)}>
               {h.textContent}
             </span>
           </a>
