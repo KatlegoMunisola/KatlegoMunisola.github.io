@@ -28,33 +28,18 @@ import {
   Rocket,
 } from "lucide-react";
 import { github, linkedin, profiles } from "./profiles";
+import projects from "./content/projects.json";
 
-const projects = [
-  [
-    "PhishBlock",
-    "PhishBlock",
-    "JavaScript · Chrome Manifest V3",
-    "A BIUST alert about Office 365 phishing made me wonder how to spot a fake sign-in page before entering a password.",
-    "I built a browser extension that checks the domain, page copy, branding and where forms send credentials.",
-    "When the signals reach a threshold, a warning covers the page and lists what triggered it.",
-  ],
-  [
-    "BiteWise",
-    "BiteWise",
-    "React Native · SQLite · Firebase",
-    "Tracking meals and symptoms gets harder when a connection drops.",
-    "I built a local diary with Firestore sync, barcode scanning and meal photo analysis.",
-    "The Android beta lets people log meals offline and review them alongside symptoms.",
-  ],
-  [
-    "ATM Scout",
-    "atm-scout",
-    "Flutter · Supabase · Mapbox",
-    "A trip to an ATM in Botswana can end at an empty machine.",
-    "I built a shared map and added a location check to cash reports.",
-    "People can check nearby reports and submit updates from near the ATM.",
-  ],
-];
+function ProjectArt({ index }: { index: number }) {
+  const Icon = [ShieldCheck, Apple, MapPin][index];
+  return (
+    <div className={"art art" + index} aria-hidden="true">
+      <Icon strokeWidth={1.2} />
+      <b>0{index + 1} / {projects[index].category}</b>
+    </div>
+  );
+}
+
 const symbols: Record<string, typeof Box> = {
   Machines: Monitor,
   Challenges: Flag,
@@ -147,7 +132,7 @@ function Profiles({ chess = false }) {
     </section>
   );
 }
-const post = "/blog/phishblock/";
+const featuredPost = "/blog/phishblock/";
 function Home({ replay }: { replay: number }) {
   return (
     <main id="main">
@@ -167,7 +152,7 @@ function Home({ replay }: { replay: number }) {
           Botswana, and I practise security on Hack The Box and TryHackMe.
         </p>
         <div className="actions">
-          <a className="button" href={post}>
+          <a className="button" href={featuredPost}>
             Read my PhishBlock write-up <ArrowUpRight />
           </a>
           <a href="#projects">
@@ -178,26 +163,24 @@ function Home({ replay }: { replay: number }) {
       <section id="projects">
         <h2>Selected projects</h2>
         <div className="pair">
-          {projects.map(([title, slug, stack, problem, work, result], i) => {
-            const Icon = [ShieldCheck, Apple, MapPin][i];
+          {projects.map(({ title, repo, slug, stack, problem, work, result, post }, i) => {
             return (
               <article key={slug}>
-                <div className={"art art" + i} aria-hidden="true">
-                  <Icon strokeWidth={1.2} />
-                  <b>
-                    0{i + 1} / {["DEFENCE", "HEALTH", "MAPS"][i]}
-                  </b>
-                </div>
+                <ProjectArt index={i} />
                 <div>
                   <small>{stack}</small>
-                  <h3>{title}</h3>
+                  <h3>
+                    <a className="card-link" href={"/projects/" + slug + "/"}>
+                      {title} <span aria-hidden="true">→</span>
+                    </a>
+                  </h3>
                   <p>
                     {problem} {work}
                   </p>
                   <p>{result}</p>
                   <div className="actions">
-                    {!i && <a href={post}>Read the write-up →</a>}
-                    <a href={github + "/" + slug}>
+                    {post && <a href={"/blog/" + post + "/?from=projects"}>Read the write-up →</a>}
+                    <a href={github + "/" + repo} aria-label={title + " on GitHub"}>
                       GitHub <ArrowUpRight />
                     </a>
                   </div>
@@ -332,6 +315,12 @@ export default function App() {
     return () => clearTimeout(reset);
   }, [switching, dark]);
   const blog = location.pathname.startsWith("/blog");
+  const art = document.getElementById("project-art");
+  const projectIndex = projects.findIndex((p) => p.slug === art?.dataset.project);
+  const returns = document.getElementById("article-origin");
+  const source = document.referrer ? new URL(document.referrer) : null;
+  const fromHome = source?.origin === location.origin && source.pathname === "/";
+  const fromList = new URLSearchParams(location.search).get("from") === "projects";
   return (
     <>
       {switching && (
@@ -371,7 +360,9 @@ export default function App() {
           className={open ? "open" : ""}
           onClick={() => set(false)}
         >
-          <a href="/#projects">Projects</a>
+          <a href="/#projects" aria-current={art ? "location" : undefined}>
+            Projects
+          </a>
           <a href="/#experience">Experience</a>
           <a href="/blog/" aria-current={blog ? "page" : undefined}>
             Blog
@@ -411,7 +402,16 @@ export default function App() {
           {dark ? <Sun /> : <Moon />}
         </button>
       </header>
-      {!blog && <Home replay={sound.replay} />}
+      {!blog && !art && <Home replay={sound.replay} />}
+      {art && projectIndex >= 0 &&
+        createPortal(<ProjectArt index={projectIndex} />, art)}
+      {returns && fromHome &&
+        createPortal(
+          <a href={fromList ? "/#projects" : "/"}>
+            {fromList ? "← Selected projects" : "← Home"}
+          </a>,
+          returns,
+        )}
 
       {createPortal(
         <footer id="contact">

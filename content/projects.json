@@ -1,0 +1,88 @@
+[
+  {
+    "title": "PhishBlock",
+    "repo": "PhishBlock",
+    "slug": "phishblock",
+    "category": "Defence",
+    "stack": "JavaScript · Chrome Manifest V3",
+    "problem": "A BIUST alert about Office 365 phishing made me wonder how to spot a fake sign-in page before entering a password.",
+    "work": "I built a browser extension that checks the domain, page copy, branding and where forms send credentials.",
+    "result": "When the signals reach a threshold, a warning covers the page and lists what triggered it.",
+    "post": "phishblock",
+    "screenshots": [
+      {
+        "file": "warning-form.png",
+        "alt": "PhishBlock warning with a score of 70 and one indicator for the password form destination.",
+        "caption": "The form test crosses the 60-point threshold on its own.",
+        "width": 1182,
+        "height": 1373
+      },
+      {
+        "file": "warning-full.png",
+        "alt": "The warning lists urgent phrases, sign-in branding and an insecure form, with a score of 155 out of 100.",
+        "caption": "The combined test reaches 155 points. The score adds up rules and can exceed 100.",
+        "width": 1182,
+        "height": 1373
+      }
+    ]
+  },
+  {
+    "title": "BiteWise",
+    "repo": "BiteWise",
+    "slug": "bitewise",
+    "category": "Health",
+    "stack": "React Native · SQLite · Firebase",
+    "problem": "Tracking meals and symptoms gets harder when a connection drops.",
+    "work": "I built a local diary with Firestore sync, barcode scanning and meal photo analysis.",
+    "result": "The Android beta lets people log meals offline and review them alongside symptoms.",
+    "screenshots": [
+      {
+        "file": "log-food.jpeg",
+        "alt": "BiteWise food log with porridge entered, Breakfast selected and the portion set to Small.",
+        "caption": "Choose the meal and portion size. Ingredients are optional.",
+        "width": 720,
+        "height": 1600
+      },
+      {
+        "file": "daily-summary.jpeg",
+        "alt": "BiteWise home screen with one meal logged and shortcuts to log food, record a symptom or check in.",
+        "caption": "The home screen shows one meal logged and offers a shortcut to record symptoms.",
+        "width": 720,
+        "height": 1600
+      }
+    ]
+  },
+  {
+    "title": "ATM Scout",
+    "repo": "atm-scout",
+    "slug": "atm-scout",
+    "category": "Maps",
+    "stack": "Flutter · Supabase · Mapbox",
+    "problem": "A trip to an ATM in Botswana can end at an empty machine.",
+    "work": "I built a shared map and added a location check to cash reports.",
+    "result": "People can check nearby reports and submit updates from near the ATM.",
+    "screenshots": [
+      {
+        "file": "kasane-map.jpeg",
+        "alt": "ATM Scout map of Kasane with numbered groups of ATMs, a Barclays pin and a list of nearby machines.",
+        "caption": "The map groups nearby ATMs so you can see where to start looking.",
+        "width": 720,
+        "height": 1600
+      },
+      {
+        "file": "mall-map.jpeg",
+        "alt": "Map zoomed in on a mall with separate pins for Bank Gaborone, FNB and Barclays.",
+        "caption": "Zoom in to see individual machines and the banks that operate them.",
+        "width": 720,
+        "height": 1600
+      },
+      {
+        "file": "atm-details.jpeg",
+        "alt": "Barclays ATM details showing unknown status, low confidence, no reports and the Report here button.",
+        "caption": "With no reports yet, the status stays unknown. Tap “Report here” to start an update.",
+        "width": 720,
+        "height": 1600
+      }
+    ]
+  }
+]

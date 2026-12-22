@@ -4,6 +4,16 @@
 
 Use Node 20 or 22. Run `npm ci`, then `npm run dev`. Run `npm run build` and `npm run preview` to check the static site. GitHub Pages publishes dist on merge to main.
 
+## Update a project
+
+Edit the shared homepage summaries in `content/projects.json` and the case study in `content/projects/{slug}.md`. Start the Markdown with a level-two heading. The build generates a page at `/projects/{slug}/` and adds it to the sitemap. The RSS feed only includes blog posts.
+
+Set the optional `post` field to the slug of a published article to link it to the project. Keep the article URL stable. The thumbnail, title and card body open the case study. The GitHub and article links remain separate.
+
+For screenshots, copy the original captures into `public/projects/{slug}/`. Use the PhishBlock entry as a guide for the file name, pixel dimensions, alt text and caption. Reuse the reviewed images in the project repository’s README. Remove private information before committing any files.
+
+After a build, run `node --test scripts/pages.test.mjs` to check the generated pages. Check the [desktop homepage](docs/previews/home-dark-1440.png) and [mobile project page](docs/previews/projects-phishblock-light-390.png) for examples of the layout.
+
 ## Publish a post
 
 Copy content/blog/example.md to a lowercase, hyphenated filename in the same folder. The filename becomes /blog/your-slug/. Use a unique slug. Edit the YAML metadata, set the date as YYYY-MM-DD and supply tags as a list. Featured articles appear first in the archive. Write Markdown below the header, starting with level-two headings. Put images in public and reference them with root-relative paths and descriptive alt text.
