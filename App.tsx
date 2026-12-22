@@ -132,18 +132,36 @@ function Profiles({ chess = false }) {
     </section>
   );
 }
+// Every generated page loads this shell. Let the browser handle links, scroll
+// restoration and fragments, then play the transition on the arriving page.
+const source = document.referrer ? new URL(document.referrer) : null;
+const [navigation] = performance.getEntriesByType(
+  "navigation",
+) as PerformanceNavigationTiming[];
+const pageTransition =
+  navigation?.type === "back_forward" ||
+  (navigation?.type !== "reload" &&
+    source?.origin === location.origin &&
+    source.pathname !== location.pathname);
+
+function motionAllowed() {
+  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 const featuredPost = "/blog/phishblock/";
 function Home({ replay }: { replay: number }) {
   return (
     <main id="main">
       <div id="about" className="intro">
         <h1>
-          <span
-            aria-hidden="true"
-            key={replay}
-            className="slice"
-            data-name="Katlego Munisola."
-          />
+          {(!pageTransition || replay > 0) && (
+            <span
+              aria-hidden="true"
+              key={replay}
+              className="slice"
+              data-name="Katlego Munisola."
+            />
+          )}
           Katlego Munisola<span>.</span>
         </h1>
         <h2>Assistant computer technician moving into cybersecurity.</h2>
@@ -305,30 +323,39 @@ export default function App() {
   usePageEffects();
   const sound = useGlitchSound();
   const [open, set] = useState(false);
-  const [switching, setSwitching] = useState(false);
+  const [glitch, setGlitch] = useState(() =>
+    pageTransition && motionAllowed() ? 1 : 0,
+  );
   const [dark, theme] = useState(
     document.documentElement.dataset.theme === "dark",
   );
   useEffect(() => {
-    if (!switching) return;
-    const reset = window.setTimeout(() => setSwitching(false), 550);
+    // A back/forward cache restore reuses the mounted app.
+    function onShow(event: PageTransitionEvent) {
+      if (event.persisted && motionAllowed()) setGlitch((n) => n + 1);
+    }
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+  useEffect(() => {
+    if (!glitch) return;
+    const reset = window.setTimeout(() => setGlitch(0), 550);
     return () => clearTimeout(reset);
-  }, [switching, dark]);
+  }, [glitch]);
   const blog = location.pathname.startsWith("/blog");
   const art = document.getElementById("project-art");
   const projectIndex = projects.findIndex((p) => p.slug === art?.dataset.project);
   const returns = document.getElementById("article-origin");
-  const source = document.referrer ? new URL(document.referrer) : null;
   const fromHome = source?.origin === location.origin && source.pathname === "/";
   const fromList = new URLSearchParams(location.search).get("from") === "projects";
   return (
     <>
-      {switching && (
+      {glitch > 0 && (
         <div
-          key={String(dark)}
+          key={glitch}
           aria-hidden="true"
           className="theme-glitch"
-          onAnimationEnd={() => setSwitching(false)}
+          onAnimationEnd={() => setGlitch(0)}
         />
       )}
       <div id="progress" aria-hidden="true" />
@@ -388,9 +415,7 @@ export default function App() {
           onClick={() => {
             const value = dark ? "light" : "dark";
             window.applyPortfolioTheme(value);
-            setSwitching(
-              !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-            );
+            if (motionAllowed()) setGlitch((n) => n + 1);
             theme(!dark);
             try {
               localStorage.setItem("katlego-portfolio-theme", value);

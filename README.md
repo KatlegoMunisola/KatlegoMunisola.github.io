@@ -26,6 +26,10 @@ In profiles.ts enter the public URL and username for each account. Fill in the u
 
 Keep employer information general. Review the homepage and public/resume.pdf together before publishing.
 
+## Page transitions
+
+Use ordinary links and the shared Vite entry point for new pages. The React shell plays the same 400 ms glitch on internal page arrivals, history restores and theme changes. No per-link handler or delay is needed. Direct visits and refreshes keep the original homepage name effect. Same-page anchors use native scrolling. Reduced motion disables the animations and their sound cues.
+
 ## Glitch audio
 
 The header speaker control opts into the bundled tech-transition.wav sound and remembers the choice. On the homepage, enabling sound replays the name animation. Browsers may silence initial playback until the visitor interacts. Reduced motion suppresses both glitch effects and their audio.
