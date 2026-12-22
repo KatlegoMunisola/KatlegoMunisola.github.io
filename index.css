@@ -147,7 +147,56 @@ p {
   background: var(--green);
   color: var(--paper);
   padding: 14px 20px;
-  border-radius: 6px;
+  clip-path: var(--cut);
+  justify-content: center;
+}
+.actions .resume {
+  position: relative;
+  isolation: isolate;
+  color: var(--green);
+}
+.resume::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: var(--paper);
+  clip-path: var(--cut);
+  z-index: -1;
+}
+.resume:focus-visible::before {
+  background: var(--ink);
+}
+@media (hover: hover) {
+  .resume:hover::before {
+    background: var(--ink);
+  }
+}
+@media (max-width: 960px) {
+  #projects .actions, .intro .actions {
+    gap: 10px 16px;
+  }
+}
+@media (max-width: 660px) {
+  .intro .actions {
+    width: min(100%, 360px);
+    justify-content: space-between;
+  }
+  .intro .button:first-child {
+    width: 100%;
+  }
+}
+/* Leave free scrolling untouched. The short footer only needs extra
+   space when it is the destination of a section link. */
+:is(#projects, #experience, #contact) {
+  scroll-margin-top: env(safe-area-inset-top, 0px);
+}
+#contact:target {
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  display: grid;
+  align-content: center;
+}
+#contact:target h2 {
+  margin-bottom: 14px;
 }
 section,
 footer,
@@ -422,6 +471,11 @@ pre {
     repeating-conic-gradient(#ffffff19 0 25%, transparent 0 50%) 0/28px 28px,
     #193d2e;
 }
+.board svg {
+  width: 68%;
+  height: 68%;
+  stroke-width: 1.7;
+}
 .profileCard dl {
   display: flex;
   border-top: 1px solid var(--line);
@@ -488,10 +542,6 @@ pre {
 }
 [data-theme="dark"] :is(.intro h1 span, #projects small, .case-hero small, .case-hero h1 span) {
   color: var(--amber);
-}
-.actions .button {
-  clip-path: var(--cut);
-  border-radius: 0;
 }
 .profileCard {
   border-radius: 0;
@@ -661,6 +711,9 @@ a:not(.button, .profileCard):is(:focus-visible, [aria-current]) {
   outline-color: var(--paper);
 }
 @media (prefers-reduced-motion: no-preference) {
+  html:has(:is(#projects, #experience, #contact):target) {
+    scroll-behavior: smooth;
+  }
   html {
     transition: background-color 0.4s;
   }
@@ -680,6 +733,41 @@ a:not(.button, .profileCard):is(:focus-visible, [aria-current]) {
   }
   #progress {
     transition: none;
+  }
+  .intro .button:not(.resume) {
+    --icon-motion: arrow-flight;
+  }
+  .profileCard {
+    --icon-motion: knight-hop;
+  }
+  :is(.button, .repo-link, #contact a):is(:focus-visible, :active) svg,
+  .profileCard:is(:focus-visible, :active) .board svg {
+    animation: var(--icon-motion, icon-tilt) .52s ease-in-out;
+  }
+  .intro .button:focus-visible {
+    transform: translateY(-3px);
+  }
+  @media (hover: hover) {
+    :is(.button, .repo-link, #contact a):hover svg,
+    .profileCard:hover .board svg {
+      animation: var(--icon-motion, icon-tilt) .52s ease-in-out;
+    }
+    .intro .button:hover {
+      transform: translateY(-3px);
+    }
+  }
+  @keyframes icon-tilt {
+    35% { transform: translateY(-3px) rotate(-14deg); }
+    70% { transform: translateY(-1px) rotate(8deg); }
+  }
+  @keyframes arrow-flight {
+    20% { transform: translate(-2px, 2px); }
+    55% { transform: translate(5px, -5px); }
+  }
+  @keyframes knight-hop {
+    20% { transform: translateY(2px); }
+    55% { transform: translate(-3px, -5px) rotate(-12deg); }
+    80% { transform: translateY(1px); }
   }
   #projects article:has(:focus-visible),
   .entry:has(:focus-visible),

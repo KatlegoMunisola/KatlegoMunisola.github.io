@@ -6,6 +6,10 @@ import { useState, useEffect } from "react";
 import {
   ArrowUpRight,
   ArrowDown,
+  ChessKnight,
+  FileText,
+  Github,
+  Linkedin,
   Menu,
   X,
   Volume2,
@@ -89,7 +93,7 @@ function Profiles({ chess = false }) {
                           : "forest")
                     }
                   >
-                    KM
+                    {chess ? <ChessKnight /> : "KM"}
                   </span>
                   <div>
                     <strong>{p.username}</strong>
@@ -150,6 +154,7 @@ function motionAllowed() {
 }
 
 const featuredPost = "/blog/phishblock/";
+const resume = "/resume.pdf";
 function Home({ replay }: { replay: number }) {
   return (
     <main id="main">
@@ -172,7 +177,10 @@ function Home({ replay }: { replay: number }) {
         </p>
         <div className="actions">
           <a className="button" href={featuredPost}>
-            Read my PhishBlock write-up <ArrowUpRight />
+            Read my PhishBlock write-up <ArrowUpRight aria-hidden="true" />
+          </a>
+          <a className="button resume" href={resume}>
+            <FileText aria-hidden="true" /> View résumé
           </a>
           <a href="#projects">
             View projects <ArrowDown />
@@ -199,8 +207,12 @@ function Home({ replay }: { replay: number }) {
                   <p>{result}</p>
                   <div className="actions">
                     {post && <a href={"/blog/" + post + "/?from=projects"}>Read the write-up →</a>}
-                    <a href={github + "/" + repo} aria-label={title + " on GitHub"}>
-                      GitHub <ArrowUpRight />
+                    <a
+                      className="repo-link"
+                      href={github + "/" + repo}
+                      aria-label={"View on GitHub — " + title}
+                    >
+                      <Github aria-hidden="true" /> View on GitHub
                     </a>
                   </div>
                 </div>
@@ -445,9 +457,9 @@ export default function App() {
           <h2>Get in touch</h2>
           <div className="actions">
             <a href="mailto:munisolawork@gmail.com">munisolawork@gmail.com</a>
-            <a href={linkedin}>LinkedIn ↗</a>
-            <a href={github}>GitHub ↗</a>
-            <a href="/resume.pdf">Résumé ↗</a>
+            <a href={linkedin}><Linkedin aria-hidden="true" /> LinkedIn ↗</a>
+            <a href={github}><Github aria-hidden="true" /> GitHub ↗</a>
+            <a href={resume}>Résumé ↗</a>
           </div>
         </footer>,
         document.getElementById("bottom")!,
