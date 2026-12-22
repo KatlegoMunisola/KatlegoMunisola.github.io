@@ -34,7 +34,23 @@
     "stack": "React Native · SQLite · Firebase",
     "problem": "Tracking meals and symptoms gets harder when a connection drops.",
     "work": "I built a local diary with Firestore sync, barcode scanning and meal photo analysis.",
-    "result": "The Android beta lets people log meals offline and review them alongside symptoms."
+    "result": "The Android beta lets people log meals offline and review them alongside symptoms.",
+    "screenshots": [
+      {
+        "file": "log-food.jpeg",
+        "alt": "BiteWise food log with porridge entered, Breakfast selected and the portion set to Small.",
+        "caption": "Choose the meal and portion size. Ingredients are optional.",
+        "width": 720,
+        "height": 1600
+      },
+      {
+        "file": "daily-summary.jpeg",
+        "alt": "BiteWise home screen with one meal logged and shortcuts to log food, record a symptom or check in.",
+        "caption": "The home screen shows one meal logged and offers a shortcut to record symptoms.",
+        "width": 720,
+        "height": 1600
+      }
+    ]
   },
   {
     "title": "ATM Scout",
@@ -44,6 +60,29 @@
     "stack": "Flutter · Supabase · Mapbox",
     "problem": "A trip to an ATM in Botswana can end at an empty machine.",
     "work": "I built a shared map and added a location check to cash reports.",
-    "result": "People can check nearby reports and submit updates from near the ATM."
+    "result": "People can check nearby reports and submit updates from near the ATM.",
+    "screenshots": [
+      {
+        "file": "kasane-map.jpeg",
+        "alt": "ATM Scout map of Kasane with numbered groups of ATMs, a Barclays pin and a list of nearby machines.",
+        "caption": "The map groups nearby ATMs so you can see where to start looking.",
+        "width": 720,
+        "height": 1600
+      },
+      {
+        "file": "mall-map.jpeg",
+        "alt": "Map zoomed in on a mall with separate pins for Bank Gaborone, FNB and Barclays.",
+        "caption": "Zoom in to see individual machines and the banks that operate them.",
+        "width": 720,
+        "height": 1600
+      },
+      {
+        "file": "atm-details.jpeg",
+        "alt": "Barclays ATM details showing unknown status, low confidence, no reports and the Report here button.",
+        "caption": "With no reports yet, the status stays unknown. Tap “Report here” to start an update.",
+        "width": 720,
+        "height": 1600
+      }
+    ]
   }
 ]

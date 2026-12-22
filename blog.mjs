@@ -120,7 +120,9 @@ for (const project of projects) {
   if (!/^[a-z0-9-]+$/.test(slug)) throw Error("Invalid project slug " + slug);
   const body = fs.readFileSync(`content/projects/${slug}.md`, "utf8");
   const github = `https://github.com/KatlegoMunisola/${encodeURIComponent(repo)}`;
-  const screenshots = (project.screenshots ?? []).map(({ file, alt, caption, width, height }) => {
+  const captures = project.screenshots ?? [];
+  const portrait = captures.every(({ width, height }) => height > width * 1.5);
+  const screenshots = captures.map(({ file, alt, caption, width, height }) => {
     const src = `/projects/${slug}/${file}`;
     if (!fs.existsSync("public" + src)) throw Error("Missing screenshot " + src);
     return `<figure>
@@ -147,7 +149,7 @@ for (const project of projects) {
     </div>
     <article id="writing">${md.render(body)}</article>
     ${screenshots ? `<section class="screens"><h2>${escape(title)} in use</h2>
-      <div class="pair">${screenshots}</div></section>` : ""}
+      <div class="${portrait ? "phone-screens" : "pair"}">${screenshots}</div></section>` : ""}
     <div class="reading-links"><a href="/#projects">← Selected projects</a>
       ${article ? `<a href="${article.url}">Read the write-up →</a>` : `<a href="${github}">GitHub ↗</a>`}
     </div>`,
