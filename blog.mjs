@@ -70,7 +70,7 @@ function page(url, title, desc, body, layout = "writing") {
       )
       .replace(
         '<div id="article"></div>',
-        () => `<main id="main"><div id="${layout}">${body}</div></main>`,
+        () => `<main id="main">${url === "/blog/" ? "" : '<div id="contents"></div>'}<div id="${layout}">${body}</div></main>`,
       ),
   );
 }
@@ -148,7 +148,7 @@ for (const project of projects) {
       <div id="project-art" data-project="${slug}"></div>
     </div>
     <article id="writing">${md.render(body)}</article>
-    ${screenshots ? `<section class="screens"><h2>${escape(title)} in use</h2>
+    ${screenshots ? `<section class="screens"><h2 id="project-screenshots">${escape(title)} in use</h2>
       <div class="${portrait ? "phone-screens" : "pair"}">${screenshots}</div></section>` : ""}
     <div class="reading-links"><a href="/#projects">← Selected projects</a>
       ${article ? `<a href="${article.url}">Read the write-up →</a>` : `<a href="${github}">GitHub ↗</a>`}

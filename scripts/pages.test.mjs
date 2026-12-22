@@ -41,3 +41,26 @@ test("the example draft stays out of public pages and feeds", () => {
     assert.ok(!output.includes("/blog/example/"));
   }
 });
+
+test("reading tools are scoped to detail pages with unique section targets", () => {
+  for (const output of [archive, read("dist/index.html")]) {
+    assert.doesNotMatch(output, /id="contents"/);
+  }
+  for (const { slug, post, screenshots } of projects) {
+    const project = read("dist/projects/" + slug + "/index.html");
+    if (screenshots?.length) {
+      assert.match(project, /<h2 id="project-screenshots">/);
+      for (const { file } of screenshots) {
+        assert.ok(project.includes('<a href="/projects/' + slug + '/' + file + '"><img'));
+      }
+    }
+    const pages = [project];
+    if (post) pages.push(read("dist/blog/" + post + "/index.html"));
+    for (const page of pages) {
+      assert.match(page, /<div id="contents"><\/div><div id="(writing|case-study)">/);
+      const sections = Array.from(page.matchAll(/<h2 id="([^"]+)"/g), m => m[1]);
+      assert.equal(sections.length, (page.match(/<h2\b/g) || []).length);
+      assert.equal(new Set(sections).size, sections.length);
+    }
+  }
+});
