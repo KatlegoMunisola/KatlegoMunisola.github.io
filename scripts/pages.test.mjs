@@ -48,6 +48,7 @@ test("reading tools are scoped to detail pages with unique section targets", () 
   }
   for (const { slug, post, screenshots } of projects) {
     const project = read("dist/projects/" + slug + "/index.html");
+    assert.match(project, /class="case-hero"[\s\S]+id="contents"[\s\S]+<article id="writing">/);
     if (screenshots?.length) {
       assert.match(project, /<h2 id="project-screenshots">/);
       for (const { file } of screenshots) {
@@ -57,7 +58,7 @@ test("reading tools are scoped to detail pages with unique section targets", () 
     const pages = [project];
     if (post) pages.push(read("dist/blog/" + post + "/index.html"));
     for (const page of pages) {
-      assert.match(page, /<div id="contents"><\/div><div id="(writing|case-study)">/);
+      assert.match(page, /<div id="contents"><\/div><div (id="writing"|class="project-body")>/);
       const sections = Array.from(page.matchAll(/<h2 id="([^"]+)"/g), m => m[1]);
       assert.equal(sections.length, (page.match(/<h2\b/g) || []).length);
       assert.equal(new Set(sections).size, sections.length);

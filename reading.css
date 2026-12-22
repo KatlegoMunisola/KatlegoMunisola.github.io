@@ -1,16 +1,16 @@
-#main:has(#contents:not(:empty)) {
+:is(#main, .project-reading):has(> #contents:not(:empty)) {
   display: grid;
   grid-template-columns: 210px minmax(0, 1fr);
   gap: clamp(36px, 5vw, 76px);
 }
 #contents {
   position: sticky;
-  top: 24px;
+  top: max(16px, calc(50dvh - var(--reader-half, 0px)));
   align-self: start;
   z-index: 1;
 }
 .reader {
-  margin-top: 48px;
+  margin-top: 0;
   font-size: 14px;
   line-height: 1.4;
   color: var(--soft);
@@ -50,11 +50,24 @@
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 8px 6px 8px 26px;
+  padding: 3px 0 3px 20px;
+  background: none;
   font-weight: 500;
   overflow-wrap: anywhere;
   outline-offset: -2px;
 }
+#read-list a span {
+  width: 100%;
+  padding: 8px 12px;
+  color: inherit;
+  border-radius: 24px;
+}
+#read-list a[aria-current] span {
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--green) 22%, transparent) var(--section-fill),
+    color-mix(in srgb, var(--green) 7%, transparent) var(--section-fill));
+}
+#read-list a:focus-visible { outline: 2px solid var(--green); }
 #read-list a::before, #read-list a::after {
   content: "";
   position: absolute;
@@ -86,7 +99,7 @@
 #main:has(#contents) :is(h2, h3) { scroll-margin-top: 24px; }
 #case-study h1 { overflow-wrap: anywhere; }
 @media (max-width: 1099px) {
-  #main:has(#contents:not(:empty)) { display: block; }
+  :is(#main, .project-reading):has(> #contents:not(:empty)) { display: block; }
   #contents { top: 0; background: var(--paper); }
   .reader { margin: 0; }
   .reader .read-title { display: none; }
@@ -190,5 +203,7 @@ dialog.viewer {
   .read-meter { transition: --read-progress .18s ease-out; }
 }
 @media (min-width: 1100px) {
-  #main:has(.reader) .case-hero h1 { font-size: clamp(48px, 5vw, 68px); }
+  .project-reading { padding-top: 56px; }
+  .project-reading #writing { padding-top: 0; }
+  #main > #contents { margin-top: 64px; }
 }

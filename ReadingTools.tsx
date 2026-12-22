@@ -11,6 +11,7 @@ const images = Array.from(content?.querySelectorAll<HTMLImageElement>("article i
 
 function Contents() {
   const [current, setCurrent] = useState(-1);
+  const [fill, setFill] = useState(0);
   const [percent, setPercent] = useState(0);
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -23,13 +24,26 @@ function Contents() {
       const end = rect.bottom <= innerHeight + 1;
       setPercent(end ? 100 : Math.max(0, Math.min(99,
         Math.floor(100 * (offset - rect.top) / Math.max(1, distance)))));
+      // Use the same reading line for jumps and for progress within a section.
+      const line = parseFloat(getComputedStyle(headings[0]).scrollMarginTop) || 0;
+      const tops = headings.map(h => h.getBoundingClientRect().top);
       let active = -1;
-      headings.forEach((h, i) => {
-        if (end || h.getBoundingClientRect().top <= offset + 48) active = i;
+      tops.forEach((top, i) => {
+        if (top <= line + 1) active = i;
       });
+      const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+      if (bottom) active = headings.length - 1;
       setCurrent(active);
+      const start = tops[active];
+      const finish = tops[active + 1] ?? Math.max(start + 1, rect.bottom - innerHeight + line);
+      setFill(active < 0 ? 0 : bottom ? 100 : Math.round(
+        100 * Math.max(0, Math.min(1, (line - start) / (finish - start)))));
     }
-    const observer = new ResizeObserver(update);
+    const observer = new ResizeObserver(() => {
+      slot!.style.setProperty("--reader-half", slot!.offsetHeight / 2 + "px");
+      update();
+    });
+    observer.observe(slot!);
     observer.observe(content!);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
@@ -58,8 +72,20 @@ function Contents() {
     <ol id="read-list" data-open={open}>
       {headings.map((h, i) =>
         <li key={h.id} className={i < current ? "past" : ""}>
-          <a href={"#" + encodeURIComponent(h.id)} aria-current={i === current ? "location" : undefined}
-            onClick={() => setOpen(false)}>{h.textContent}</a>
+          <a href={"#" + h.id} aria-current={i === current ? "location" : undefined}
+            onClick={event => {
+              if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              setOpen(false);
+              const hash = "#" + h.id;
+              if (location.hash !== hash) history.pushState(null, "", hash);
+              h.scrollIntoView({ behavior: "instant", block: "start" });
+              h.focus({ preventScroll: true });
+            }}>
+            <span style={{ ["--section-fill" as string]: (i === current ? fill : 0) + "%" }}>
+              {h.textContent}
+            </span>
+          </a>
         </li>)}
     </ol>
   </aside>;
