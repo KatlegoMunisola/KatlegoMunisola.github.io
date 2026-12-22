@@ -1,3 +1,4 @@
+import ReadingTools from "./ReadingTools";
 import { useGlitchSound } from "./glitchAudio";
 import { createPortal } from "react-dom";
 import { useState, useEffect } from "react";
@@ -427,6 +428,7 @@ export default function App() {
           {dark ? <Sun /> : <Moon />}
         </button>
       </header>
+      {(art || returns) && <ReadingTools />}
       {!blog && !art && <Home replay={sound.replay} />}
       {art && projectIndex >= 0 &&
         createPortal(<ProjectArt index={projectIndex} />, art)}
