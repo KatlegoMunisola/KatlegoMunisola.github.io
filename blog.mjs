@@ -1,9 +1,13 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Github } from "lucide-react";
 import fs from "node:fs";
 import MarkdownIt from "markdown-it";
 import anchor from "markdown-it-anchor";
 import hljs from "highlight.js";
 import { parse } from "yaml";
 
+const githubIcon = renderToStaticMarkup(createElement(Github, { "aria-hidden": true }));
 const origin = "https://katlego.tech";
 const projects = JSON.parse(fs.readFileSync("content/projects.json", "utf8"));
 const md = new MarkdownIt({
@@ -142,7 +146,7 @@ for (const project of projects) {
         <p>${escape(problem)} ${escape(work)}</p>
         <div class="actions">
           ${article ? `<a class="button" href="${article.url}">Read the write-up →</a>` : ""}
-          <a href="${github}">GitHub ↗</a>
+          <a class="repo-link" href="${github}">${githubIcon}View on GitHub</a>
         </div>
       </div>
       <div id="project-art" data-project="${slug}"></div>
