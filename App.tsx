@@ -1,4 +1,5 @@
 import ReadingTools from "./ReadingTools";
+import ResumeViewer from "./ResumeViewer";
 import { useGlitchSound } from "./glitchAudio";
 import { createPortal } from "react-dom";
 import { useState, useEffect } from "react";
@@ -154,7 +155,7 @@ function motionAllowed() {
 }
 
 const featuredPost = "/blog/phishblock/";
-const resume = "/resume.pdf";
+const resume = "/resume/";
 function Home({ replay }: { replay: number }) {
   return (
     <main id="main">
@@ -356,6 +357,7 @@ export default function App() {
     return () => clearTimeout(reset);
   }, [glitch]);
   const blog = location.pathname.startsWith("/blog");
+  const viewer = document.getElementById("resume-viewer");
   const art = document.getElementById("project-art");
   const projectIndex = projects.findIndex((p) => p.slug === art?.dataset.project);
   const returns = document.getElementById("article-origin");
@@ -441,7 +443,8 @@ export default function App() {
         </button>
       </header>
       {(art || returns) && <ReadingTools />}
-      {!blog && !art && <Home replay={sound.replay} />}
+      {!blog && !art && !viewer && <Home replay={sound.replay} />}
+      {viewer && createPortal(<ResumeViewer />, viewer)}
       {art && projectIndex >= 0 &&
         createPortal(<ProjectArt index={projectIndex} />, art)}
       {returns && fromHome &&
@@ -459,7 +462,7 @@ export default function App() {
             <a href="mailto:munisolawork@gmail.com">munisolawork@gmail.com</a>
             <a href={linkedin}><Linkedin aria-hidden="true" /> LinkedIn ↗</a>
             <a href={github}><Github aria-hidden="true" /> GitHub ↗</a>
-            <a href={resume}>Résumé ↗</a>
+            {!viewer && <a href={resume}>Résumé ↗</a>}
           </div>
         </footer>,
         document.getElementById("bottom")!,

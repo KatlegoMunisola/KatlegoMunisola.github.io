@@ -1,0 +1,196 @@
+#resume {
+  padding: clamp(20px, 3vw, 36px) 0 clamp(40px, 6vw, 80px);
+}
+.resume-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--green);
+  font-size: 16px;
+}
+#resume h1 {
+  font-size: clamp(48px, 6vw, 76px);
+  margin: 12px 0 32px;
+}
+.resume-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(254px, 26vw, 314px);
+  gap: clamp(22px, 3vw, 42px);
+  align-items: start;
+}
+.file-panel {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: max(24px, env(safe-area-inset-top));
+  padding: clamp(18px, 2vw, 28px);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: inset 3px 0 var(--green);
+  font-size: 15px;
+}
+.file-info h2 {
+  font: 600 13px/1.5 "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  color: var(--soft);
+  margin: 0 0 18px;
+}
+.file-info strong {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  letter-spacing: -.03em;
+  margin-bottom: 20px;
+}
+.file-info strong svg {
+  width: 38px;
+  height: 42px;
+  padding: 6px;
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 9%, transparent);
+}
+.file-panel dl { border-top: 1px solid var(--line); }
+.file-panel dl div { gap: 8px; padding: 12px 0; }
+.file-panel dt { color: var(--soft); }
+.file-panel dd { font-weight: 600; text-align: right; }
+.file-panel .actions { flex-direction: column; gap: 8px; margin-top: 24px; }
+.file-panel .button { width: 100%; }
+.file-panel details { display: none; }
+
+#resume-viewer {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.pdf-reader {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+}
+.pdf-tools, .zoom-tools, .page-count {
+  display: flex;
+  align-items: center;
+}
+.pdf-tools {
+  background: var(--surface);
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  gap: 8px;
+}
+.pdf-tools button {
+  gap: 7px;
+  padding: 8px;
+  color: var(--green);
+  font-size: 14px;
+}
+.pdf-tools button:disabled { opacity: .4; cursor: default; }
+.pdf-tools button:focus-visible { outline-offset: -3px; }
+.pdf-tools button:is(:active, [aria-pressed="true"]) {
+  background-color: color-mix(in srgb, var(--green) 10%, transparent);
+}
+@media (hover: hover) {
+  .pdf-tools button:enabled:hover {
+    background-color: color-mix(in srgb, var(--green) 14%, transparent);
+  }
+}
+.page-count, .zoom-tools {
+  font: 500 14px/1.4 "IBM Plex Mono", monospace;
+  white-space: nowrap;
+}
+.page-count { margin-right: auto; padding-left: 6px; }
+.page-count span { color: var(--soft); }
+.zoom-tools output { text-align: center; min-width: 5ch; }
+.pdf-scroll {
+  max-height: 80vh;
+  max-height: 80dvh;
+  overflow: auto;
+  padding: clamp(12px, 2vw, 26px);
+  outline-offset: -4px;
+}
+.pdf-scroll p { padding: 26px 8px; text-align: center; }
+.pdf-scroll a { color: var(--green); text-decoration: underline; }
+.pdf-paper {
+  position: relative;
+  margin-inline: auto;
+  background: white;
+  box-shadow: 0 2px 8px #0002;
+  color-scheme: light;
+}
+.pdf-paper canvas { display: block; width: 100%; height: 100%; }
+.pdf-dialog {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+html:has(.pdf-dialog[open]) { overflow: hidden; }
+.pdf-dialog .pdf-reader { display: flex; flex-direction: column; height: 100%; }
+.pdf-dialog .pdf-scroll { flex: 1; max-height: none; overscroll-behavior: contain; }
+
+/* PDF.js positions transparent, selectable text over the rendered page.
+   Keep portfolio fonts, colors and transitions out of this layer. */
+.pdf-text {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+}
+.pdf-text :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform-origin: 0 0;
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size)));
+  transition: none;
+}
+.pdf-text .markedContent { display: contents; }
+.pdf-text ::selection { background: #2697ff55; }
+
+@media (max-width: 800px) {
+  #resume h1 { margin: 4px 0 20px; }
+  .resume-layout { display: block; }
+  .file-panel { position: static; margin-bottom: 16px; padding: 0; border: 0; background: none; box-shadow: none; }
+  .file-info { display: none; }
+  .file-panel .actions { flex-direction: row; gap: 18px; margin: 0 0 12px; }
+  .file-panel .button { width: auto; flex: 1; max-width: 220px; }
+  .file-panel details { display: block; border-block: 1px solid var(--line); }
+  .file-panel summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 48px;
+    cursor: pointer;
+    font: 500 13px/1.4 "IBM Plex Mono", monospace;
+  }
+  .file-panel summary::-webkit-details-marker { display: none; }
+  .file-panel details[open] svg { transform: rotate(180deg); }
+  .file-panel dl div:last-child { border-bottom: none; }
+}
+@media (max-width: 520px) {
+  .pdf-tools { padding: 3px; gap: 0; flex-wrap: wrap; }
+  .pdf-tools button span { display: none; }
+  .page-count, .zoom-tools { font-size: 12px; }
+  .page-count { padding-left: 3px; }
+  .page-count:has(button) { justify-content: center; flex-basis: 100%; }
+  .page-count:has(button) + .zoom-tools { margin-right: auto; }
+  .pdf-scroll { padding: 7px; }
+}
+@media (min-width: 801px) and (max-width: 940px) {
+  .file-panel { font-size: 14px; }
+}

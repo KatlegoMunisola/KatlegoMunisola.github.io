@@ -8,6 +8,23 @@ const sitemap = read("dist/sitemap.xml");
 const rss = read("dist/rss.xml");
 const archive = read("dist/blog/index.html");
 
+test("the résumé has a direct page, matching metadata and standalone file actions", () => {
+  const html = read("dist/resume/index.html");
+  const file = readFileSync("public/resume.pdf");
+  assert.deepEqual(readFileSync("dist/resume.pdf"), file);
+  assert.ok(sitemap.includes("<loc>https://katlego.tech/resume/</loc>"));
+  assert.ok(!rss.includes("https://katlego.tech/resume/"));
+  assert.ok(html.includes('rel="canonical" href="https://katlego.tech/resume/"'));
+  assert.match(html, /<title>Résumé — Katlego Munisola<\/title>/);
+  assert.ok(html.includes('id="resume-viewer"'));
+  assert.doesNotMatch(html, /id="contents"/);
+  assert.ok(html.includes((file.length / 1000).toFixed(1) + " kB"));
+  assert.match(html, /<dt>Pages<\/dt><dd>[1-9]\d*<\/dd>/);
+  assert.match(html, /href="\/resume.pdf" download=/);
+  assert.match(html, /href="\/resume.pdf" target="_blank" rel="noopener"/);
+  assert.doesNotMatch(read("dist/index.html"), /pdfRenderer|pdf\.worker|resume-viewer/);
+});
+
 for (const { slug, repo, post, screenshots = [] } of projects) {
   test(slug + " has a standalone case study and working destinations", () => {
     const path = "/projects/" + slug + "/";

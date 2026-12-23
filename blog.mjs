@@ -6,6 +6,7 @@ import MarkdownIt from "markdown-it";
 import anchor from "markdown-it-anchor";
 import hljs from "highlight.js";
 import { parse } from "yaml";
+import { resumePage } from "./resume.mjs";
 
 const githubIcon = renderToStaticMarkup(createElement(Github, { "aria-hidden": true }));
 const origin = "https://katlego.tech";
@@ -70,11 +71,11 @@ function page(url, title, desc, body, layout = "writing") {
       .replaceAll(origin + "/", origin + url)
       .replace(
         'content="website"',
-        url === "/blog/" ? 'content="website"' : 'content="article"',
+        url === "/blog/" || layout === "resume" ? 'content="website"' : 'content="article"',
       )
       .replace(
         '<div id="article"></div>',
-        () => `<main id="main">${layout === "case-study" || url === "/blog/" ? "" : '<div id="contents"></div>'}<div id="${layout}">${body}</div></main>`,
+        () => `<main id="main">${layout === "writing" && url !== "/blog/" ? '<div id="contents"></div>' : ""}<div id="${layout}">${body}</div></main>`,
       ),
   );
 }
@@ -166,6 +167,15 @@ for (const project of projects) {
 export default function blog() {
   return {
     name: "portfolio-blog",
+    async buildStart() {
+      page(
+        "/resume/",
+        "Résumé — Katlego Munisola",
+        "Read or download Katlego Munisola’s résumé covering IT support, cybersecurity and software engineering.",
+        await resumePage(),
+        "resume",
+      );
+    },
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const render = pages.get(req.url.split("?")[0]);

@@ -2,7 +2,13 @@
 
 [Portfolio and blog](https://katlego.tech) of an assistant computer technician in Botswana practising cybersecurity.
 
-Use Node 20 or 22. Run `npm ci`, then `npm run dev`. Run `npm run build` and `npm run preview` to check the static site. GitHub Pages publishes dist on merge to main.
+Use Node 22.13 or newer on the Node 22 release line, or Node 24. Run `npm ci`, then `npm run dev`. Run `npm run build` and `npm run preview` to check the static site. GitHub Pages publishes dist on merge to main.
+
+## Update the résumé
+
+Replace `public/resume.pdf` with a public, searchable PDF. Restart the development server or rebuild the site. The build reads the file size, page count and PDF modification date (creation date if absent). It leaves the date out if neither is available. Check that the date reflects the revision you intend to share.
+
+Review `/resume/` on a phone and desktop. Check the text selection, controls and file details. Verify **Download** and **Open PDF** both use the original `/resume.pdf`. The PDF renderer and its worker load only in the viewer.
 
 ## Update a project
 
